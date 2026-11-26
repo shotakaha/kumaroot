@@ -1,75 +1,54 @@
 # クラスしたい（`class`）
 
 ```ts
-// PublicFrame の定義は下に記載
-const columns = { name: ["Alice", "Bob"], age: [25, 30] };
-const frame = new PublicFrame(columns);
-frame.headers;  // -> ["name", "age"]
-frame.length;   // -> 2
-```
-
-`class`は、データ（プロパティ）と処理（メソッド）をひとまとめにする仕組みです。
-`class`が設計図で、`new`で作った実物がインスタンスです。
-上の`new PublicFrame(...)`は、`PublicFrame`クラスのインスタンスを作っています。
-
-GASでシートを読むと、`getValues()`は列名のない2次元配列になります。
-列名で扱えるように、データと処理をまとめたものがクラスです。
-
-このページでは、次の順に説明します。
-`public` → `readonly` → `private` → `protected` → `static` → `prototype`
-
-:::{note}
-
-このページのコードはTypeScriptです。GASのエディターにそのまま貼っても動きません。
-[`tsc`](./gas-typescript.md)でJavaScriptに変換してから、[`clasp`](./gas-clasp.md)でGASに送ります。
-
-:::
-
-:::{note}
-
-このページのサンプルは、[gaslamp](https://gaslamp.readthedocs.io/en/latest/)（GASでデータフレームを扱うライブラリー）の開発で得た経験をもとにしています。
-
-:::
-
-## publicしたい（`public`）
-
-```ts
 class PublicFrame {
   data: Record<string, unknown[]>;
 
-  constructor(data: Record<string, unknown[]>) {  // 詳しくは「初期化したい」
+  // 初期化メソッド（コンストラクター）
+  constructor(data: Record<string, unknown[]>) {
     this.data = data;
   }
 
-  select(headers: string[]): PublicFrame {       // 詳しくは「メソッドしたい」
-    // ...
-  }
-
-  get headers(): string[] {                      // 詳しくは「getterしたい」
+  // ヘッダー（カラム名）
+  get headers(): string[] {
     return Object.keys(this.data);
   }
 
-  get length(): number {                         // 詳しくは「getterしたい」
+  // データの数
+  get length(): number {
     return Object.values(this.data)[0]?.length ?? 0;
   }
 
-  get [Symbol.toStringTag](): string {           // 詳しくは「toStringTagしたい」
+  // クラスの名前
+  get [Symbol.toStringTag](): string {
     return "PublicFrame";
   }
 }
 
+// PublicFrameクラスの使い方
 const columns = { name: ["Alice", "Bob"], age: [25, 30] };
 const frame = new PublicFrame(columns);
-const names = frame.select(["name"]);  // 指定した列だけを持つ新しいPublicFrame
-frame.headers;                         // -> ["name", "age"]
-frame.length;                          // -> 2
+frame.headers;    // -> ["name", "age"]
+frame.length;     // -> 2
+Object.prototype.toString.call(frame);  // -> "[object PublicFrame]"
 ```
 
-`public`は、プロパティやメソッドを外から使えるようにするキーワードです。
-何も付けなければ`public`になるので、省略できます。
-このクラスは、データもメソッドもプロパティも、クラスの外から自由に使えます。
+クラス（`class`）は、データ（＝プロパティ）と処理（＝メソッド）をひとまとめにする仕組みです。
+クラスという設計図をもとに`new`で実物（＝インスタンス）を作成します。
 
-この後の「初期化したい」から「toStringTagしたい」までは、このクラスの一部を抜き出して説明します。
+:::{note}
+
+このページで使う`PublicFrame`クラスは、GASでデータフレーム操作するためのクラスを想定しています。
+Googleシートから`getValues()`で取得したデータは2次元配列になります。
+このデータ処理を便利にしたいと思って開発を始めた[gaslamp](https://gaslamp.readthedocs.io/en/latest/)というライブラリを参考にしています。
+
+:::
+
+:::{caution}
+
+このページのサンプルコードはTypeScriptで書いています。
+
+:::
 
 ## 初期化したい（`constructor`）
 
