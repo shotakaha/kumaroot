@@ -2,6 +2,7 @@
 
 ```ts
 class PublicFrame {
+  readonly name: string = "PublicFrame";
   data: Record<string, unknown[]>;
 
   // 初期化メソッド（コンストラクター）
@@ -21,7 +22,7 @@ class PublicFrame {
 
   // クラスの名前
   get [Symbol.toStringTag](): string {
-    return "PublicFrame";
+    return this.name;
   }
 }
 
@@ -54,7 +55,7 @@ Googleシートから`getValues()`で取得したデータは2次元配列にな
 
 ```ts
 class PublicFrame {
-  data: Record<string, unknown[]>;  // 詳しくは「メンバー変数したい」
+  data: Record<string, unknown[]>;
 
   constructor(data: Record<string, unknown[]>) {
     this.data = data;
@@ -65,8 +66,46 @@ const columns = { name: ["Alice", "Bob"], age: [25, 30] };
 const frame = new PublicFrame(columns);
 ```
 
-`constructor`は、クラスのインスタンスを初期化するときに呼ばれる関数です。
-`this.data = data;`のように、渡された値をインスタンスのプロパティに保存するのが典型的な使い方です。
+`constructor`は、クラスのインスタンスを初期化するときに呼ばれる特殊な関数です。
+このサンプルでは`Record<string, unknown[]>`型の引数を受け取り、`this.data`に格納します。
+
+## プロパティしたい
+
+```ts
+class PublicFrame {
+  data: Record<string, unknown[]>;
+  readonly name: string = "PublicFrame";
+}
+
+const columns = { name: ["Alice", "Bob"], age: [25, 30] };
+const frame = new PublicFrame(columns);
+frame.data;  // -> { name: ["Alice", "Bob"], age: [25, 30] }
+frame.name;  // -> "PublicFrame"
+
+// readonlyなプロパティは再代入禁止
+frame.name = "OtherFrame";  // エラー
+```
+
+プロパティは、クラスの中で定義する変数です。
+`frame.data`のように、インスタンスからアクセスできます。
+`readonly`をつけると再代入できなくなります。
+
+:::{caution}
+
+```ts
+class SomeClass {
+  readonly array: number[] = [1, 2, 3];
+}
+
+const instance = new SomeClass();
+instance.array;  // [1, 2, 3]
+instance.array = [4, 5];  // エラー：readonlyなので再代入できない
+instance.array.push([4, 5]);  // OK：配列の中身は変更できる
+```
+
+`readonly`は再代入禁止（別の値を代入できない）だけで、書き換え禁止（配列の中身を変更できない）わけではありません。
+
+:::
 
 ## メソッドしたい
 
@@ -76,11 +115,14 @@ class PublicFrame {
   select(headers: string[]): PublicFrame {
     const result: Record<string, unknown[]> = {};
     for (const h of headers) {
+      // 存在しないカラム名を指定した場合はエラー
       if (!(h in this.data)) {
         throw new Error(`PublicFrame.select: column "${h}" does not exist`);
       }
+      // 配列をコピー
       result[h] = [...this.data[h]];
     }
+    // 新しいインスタンスを作成
     return new PublicFrame(result);
   }
 }
@@ -91,37 +133,23 @@ const names = frame.select(["name"]);  // 指定した列だけを持つ新し�
 frame.select(["missing"]);             // -> Error: PublicFrame.select: column "missing" does not exist
 ```
 
-メソッドは、クラスの中に書いた関数です。
-`this`で、インスタンス自身のプロパティにアクセスできます。
+メソッドは、クラスのインスタンスが実行できる処理です。
+クラス定義の中に通常の関数を書けばOKです。
+
+このサンプルでは、データの列（カラム名）を指定して、列データを取り出す`select`メソッドを定義しています。
+返り値は新しい`PublicFrame`のインスタンスとしています。
 存在しない列名を指定したときは、`throw`でエラーを投げて、早めに気づけるようにしています。
+`this`でインスタンス自身のプロパティにアクセスできます。
 
 :::{hint}
 
-`select`は、元のインスタンスを書き換えず、**新しいインスタンスを返す**ようにしています。
-このような設計を**イミュータブル**（変更できない）な設計と呼びます。
-元のデータを保持したまま、加工を連鎖させやすくなります。
+元のインスタンスを書き換えず**新しいインスタンスを返す**ような設計を**イミュータブル**な設計と呼びます。
+気づかないうちに元のデータを書き換えてしまうことが防げるので、データ処理を連鎖させやすくなります。
 
 また、列の配列も`[...this.data[h]]`でコピーしています。
 コピーしないと、新しいインスタンスと元のインスタンスが配列を共有してしまうためです。
 
 :::
-
-## メンバー変数したい
-
-```ts
-class PublicFrame {
-  data: Record<string, unknown[]>;  // メンバー変数（プロパティ）
-}
-
-const columns = { name: ["Alice", "Bob"], age: [25, 30] };
-const frame = new PublicFrame(columns);
-frame.data;       // -> { name: ["Alice", "Bob"], age: [25, 30] }
-frame.data = {};  // OK：publicなので外から書き換えられてしまう
-```
-
-メンバー変数は、インスタンスのプロパティとしてアクセスできます。
-`public`のままだと、外から値を読むだけでなく、書き換えることもできてしまいます。
-この問題は、この後の`readonly`や`private`の節で防ぎます。
 
 ## getterしたい（`get`）
 
