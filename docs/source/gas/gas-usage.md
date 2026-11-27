@@ -67,6 +67,8 @@ gas-variables
 gas-globalthis
 gas-function
 gas-class
+gas-instanceof
+gas-symbol-tostringtag
 gas-namespace
 gas-exports
 gas-version
