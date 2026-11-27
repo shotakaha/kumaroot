@@ -2,7 +2,6 @@
 
 ```ts
 class PublicFrame {
-  readonly name: string = "PublicFrame";
   data: Record<string, unknown[]>;
 
   // 初期化メソッド（コンストラクター）
@@ -20,9 +19,9 @@ class PublicFrame {
     return Object.values(this.data)[0]?.length ?? 0;
   }
 
-  // クラスの名前
+  // クラス名を明示
   get [Symbol.toStringTag](): string {
-    return this.name;
+    return "PublicFrame";
   }
 }
 
