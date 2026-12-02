@@ -2,29 +2,48 @@
 
 ```yaml
 stages:
-  - build
   - test
   - deploy
 
 variables:
-  変数名1: 値1
-  変数名2: 値2
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
 
 default:
-  image: デフォルトのイメージ名
+  image: python:3.13
   cache:
-    key: キャッシュのID
+    key: $CI_COMMIT_REF_SLUG
     paths:
-      - キャッシュのパス
+      - .cache/pip
   before_script:
-    - すべてのジョブに共通する実行内容
+    - python -m venv venv
+    - source venv/bin/activate
+    - pip install -U pip
 
-ジョブ名:
-  stage: ステージ名
-  image: イメージ名
+test:
+  stage: test
   script:
-    - このジョブのメインの実行内容
+    - pip install -r requirements.txt
+    - pytest
+  rules:
+    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
+
+pages:
+  stage: deploy
+  script:
+    - make dirhtml
+    - mv _build/dirhtml/ public/
+  artifacts:
+    paths:
+      - public
+    expire_in: "30 days"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 ```
+
+このサンプルは、Pythonのプロジェクトで、テストとSphinxのドキュメント公開を行う構成です。
+`test`ジョブは作業ブランチにコミットしたときだけ実行されます。
+`pages`ジョブは、デフォルトブランチに反映されたときだけ、Sphinxで作ったドキュメントをGitLab Pagesに公開します。
+テストのコマンドやドキュメントのビルドコマンドは、プロジェクトに合わせて変えてください。
 
 GitLab CIの設定は、`.gitlab-ci.yml`というファイルに書きます。
 詳しい書き方は、公式ドキュメントの[CI/CD YAML構文リファレンス](https://docs.gitlab.com/ci/yaml/)を参照してください。
