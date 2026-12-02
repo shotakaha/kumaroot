@@ -1,14 +1,13 @@
 # GitLab CIしたい（``.gitlab-ci.yml``）
 
 ```yaml
-image: registry.gitlab.com/pages/hugo/hugo_extended:latest
-
 # Set this if you intend to use Git submodules
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
   HUGO_ENV: production
 
 default:
+  image: registry.gitlab.com/pages/hugo/hugo_extended:latest
   before_script:
     - git submodule update --init --recursive
 
@@ -33,20 +32,19 @@ pages:
 [Docsy](https://www.docsy.dev/)テーマのサイトで使っているCIです。
 
 ```yaml
-image: node:18-buster-slim
-
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
 
-before_script:
-  # - apt-get update && apt-get install -y git --no-install-recommends
-  - git submodule update --init --recursive
-  - npm install
-
-cache:
-  paths:
-    - node_modules/
-    - public/
+default:
+  image: node:18-buster-slim
+  before_script:
+    # - apt-get update && apt-get install -y git --no-install-recommends
+    - git submodule update --init --recursive
+    - npm install
+  cache:
+    paths:
+      - node_modules/
+      - public/
 
 test:
   script:
@@ -67,7 +65,9 @@ pages:
 ```
 
 ベースイメージはNodeにします。
-``npm run コマンド名``はすべて``pakcage.json``で設定してあります。
+``image``・``before_script``・``cache``はトップレベルに書くと非推奨なので、``default:``の下に書きます（詳しくは[GitLab CIしたい](../git/git-gitlab-ci.md)を参照）。
+
+``npm run コマンド名``はすべて``package.json``で設定してあります。
 
 ```json
 "scripts": {
