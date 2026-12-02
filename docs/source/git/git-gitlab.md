@@ -222,5 +222,5 @@ data = {
 
 ## リファレンス
 
-- [REST API - creationline inc.](https://gitlab-docs.creationline.com/ee/api/rest/index.html)
-- [REST API リソース - creationline inc.](https://gitlab-docs.creationline.com/ee/api/api_resources.html)
+- [REST API - GitLab公式ドキュメント](https://docs.gitlab.com/api/rest/)
+- [REST API リソース - GitLab公式ドキュメント](https://docs.gitlab.com/api/api_resources/)

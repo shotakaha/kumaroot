@@ -1,4 +1,4 @@
-# GitLab CIしたい
+# GitLab CIしたい（`.gitlab-ci.yml`）
 
 ```yaml
 stages:
@@ -13,8 +13,10 @@ variables:
 default:
   image: デフォルトのイメージ名
   cache:
-    - キャッシュのパス
-  before_script
+    key: キャッシュのID
+    paths:
+      - キャッシュのパス
+  before_script:
     - すべてのジョブに共通する実行内容
 
 ジョブ名:
@@ -22,34 +24,36 @@ default:
   image: イメージ名
   script:
     - このジョブのメインの実行内容
-
 ```
 
-クリエーションライン株式会社が[GitLabの日本語マニュアル](https://gitlab-docs.creationline.com/)を作成し、公開してくれています。
-とりあえず使い方に困ったら、このサイトを参照するとよいです。
+GitLab CIの設定は、`.gitlab-ci.yml`というファイルに書きます。
+詳しい書き方は、公式ドキュメントの[CI/CD YAML構文リファレンス](https://docs.gitlab.com/ci/yaml/)を参照してください。
+日本語の版もありますが、英語版が正式な内容です（[日本語版](https://docs.gitlab.com/ja-jp/ci/yaml/)）。
 
 ## キーワードをしりたい
 
-GitLab CI/CDには、パイプラインに対して設定するグローバルキーワードと、
-ジョブに対して設定するジョブキーワードがあります。
-詳細は[GitLab CIのキーワードリファレンス](https://gitlab-docs.creationline.com/ee/ci/yaml/index.html)を参照してください。
+GitLab CI/CDには、パイプライン全体に対して設定するキーワードと、
+ジョブに対して設定するキーワードがあります。
+キーワードの一覧は、[CI/CD YAML構文リファレンス](https://docs.gitlab.com/ci/yaml/)にまとめられています。
 
 ## デフォルト設定したい（``default``）
 
 ```yaml
 default:
-  image: python:3.11
+  image: python:3.13
   before_script:
-    - pip install -U pip
-    - pip install -U virtualenv
-    - virtualenv venv
+    - python -m venv venv
     - source venv/bin/activate
+    - pip install -U pip
 ```
 
-[default](https://gitlab-docs.creationline.com/ee/ci/yaml/index.html#default)キーワードで、パイプラインのデフォルト動作を定義できます。
-その中身は、ジョブキーワードが利用できます。
+[default](https://docs.gitlab.com/ci/yaml/#default)キーワードで、すべてのジョブに共通する設定を定義できます。
+使えるキーは限られていて、`after_script`、`artifacts`、`before_script`、`cache`、`hooks`、`id_tokens`、`image`、`interruptible`、`retry`、`services`、`tags`、`timeout`です。
+`default`の設定は、ジョブの設定とマージされません。
+ジョブの中に同じキーがあれば、そのジョブではジョブ側の設定が使われます。
+
 上のサンプルは、Pythonを使ったプロジェクトで、僕がよく使っている設定です。
-すべてのジョブで実行する内容を[before_script](https://gitlab-docs.creationline.com/ee/ci/yaml/index.html#before_script)に書いています。
+すべてのジョブで実行する内容を[before_script](https://docs.gitlab.com/ci/yaml/#before_script)に書いています。
 
 :::{note}
 
@@ -65,8 +69,8 @@ It is recommended to use a virtual environment instead: https://pip.pypa.io/warn
 
 :::{note}
 
-``before_script``をトップレベルに定義するのは、現在は推奨されていません。
-``default``の中に書くか、ジョブの中に書く必要があります。
+``before_script``や``image``、``cache``などを、トップレベル（``default``の外）に書くことは非推奨です。
+``default``の中に書くか、ジョブの中に書いてください。
 
 :::
 
@@ -75,29 +79,53 @@ It is recommended to use a virtual environment instead: https://pip.pypa.io/warn
 ```yaml
 variables:
   BASE_URL: "$CI_PAGES_URL"
-  PIP_CACHE_DIR: '$CI_PROJECT_DIR/.cache/pip'
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
 ```
 
-[variables](https://gitlab-docs.creationline.com/ee/ci/yaml/index.html#variables)キーワードで、パイプラインで使う環境変数（CI/CD変数）を定義できます。
-このキーワードは、グローバルに対しても、ジョブに対しても利用できます。
-グローバルキーワードとして定義した場合は、すべてのジョブのデフォルト設定として利用できます。
-ジョブキーワードとして同じ変数名を定義した場合は、ジョブの設定値が優先されます。
+[variables](https://docs.gitlab.com/ci/yaml/#variables)キーワードで、パイプラインで使う環境変数（CI/CD変数）を定義できます。
+このキーワードは、パイプライン全体に対しても、ジョブに対しても利用できます。
+パイプライン全体で定義した場合は、すべてのジョブで使われます。
+ジョブで同じ変数名を定義した場合は、ジョブの設定値が優先されます。
+
+``PIP_CACHE_DIR``は、pipがダウンロードしたパッケージを保存する場所です。
+プロジェクトの中に置いておくと、次のセクションのキャッシュの対象にできます。
 
 ## キャッシュしたい（``cache``）
 
 ```yaml
 default:
-  image: python:3.11
+  image: python:3.13
   cache:
-    key: キーワード
+    key: $CI_COMMIT_REF_SLUG
     paths:
       - .cache/pip
-      - venv
 ```
 
-[cache](https://gitlab-docs.creationline.com/ee/ci/yaml/index.html#cache)キーワードで、ジョブ間で共有するキャッシュのパスを定義できます。
-`paths`フィールドで、パスを設定します。
-`key`フィールドで、キャッシュのIDを設定できます。
+[cache](https://docs.gitlab.com/ci/yaml/#cache)キーワードで、ジョブ間で共有するファイルを定義できます。
+`paths`フィールドで、キャッシュするパスを指定します。
+`paths`がないと、何もキャッシュされません。
+`key`フィールドで、キャッシュのIDを指定します。
+上の例では、ブランチ名をもとにしたIDを使っています。
+
+依存関係のファイル（例：Pythonなら``requirements.txt``や``uv.lock``）が変わったときに、キャッシュを作り直したい場合は、``key:files``を使います。
+``key:files``には、ファイルのパスを最大10個まで指定できます。
+
+```yaml
+default:
+  cache:
+    key:
+      files:
+        - requirements.txt
+    paths:
+      - .cache/pip
+```
+
+:::{note}
+
+``cache``をトップレベル（``default``の外）に書くことは非推奨です。
+``default``の中に書いてください。
+
+:::
 
 ## 実行条件したい（``rules``）
 
@@ -106,17 +134,24 @@ test:
   script:
     - テストを実行
   rules:
-    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
 ```
 
-[rules](https://gitlab-docs.creationline.com/ee/ci/yaml/index.html#rules)キーワードで、ジョブを実行する条件を定義できます。
-上のサンプルでは、条件が**コミットされたブランチ名がデフォルトブランチ名と一致しない**場合にテストが走るように設定しています。
+[rules](https://docs.gitlab.com/ci/yaml/#rules)キーワードで、ジョブを実行する条件を定義できます。
+ルールは上から順に評価され、どれにも一致しなければジョブは実行されません。
+上のサンプルでは、**コミットされたブランチ名がデフォルトブランチ名と一致しない**場合にテストが走るように設定しています。
 つまり、作業ブランチにコミットしたときに、テストが走るようになっています。
+
+``$CI_COMMIT_BRANCH``は、ブランチのパイプラインでだけ使える変数です。
+マージリクエストのパイプラインでは空になります。
+``$CI_COMMIT_REF_NAME``は、タグ名も入るため、ブランチ名だけを判定したい場合は``$CI_COMMIT_BRANCH``を使ってください。
+マージリクエストでもテストを走らせたい場合は、``$CI_PIPELINE_SOURCE == 'merge_request_event'``を条件に加えます。
 
 :::{note}
 
-``rules``の代わりに``only/except``を使うことは推奨されていないみたいです。
-過去のブログ記事などを参考にしてパイプラインを作成した場合は、移行するとよいです。
+``only``と``except``は、公式で非推奨（deprecated）とされています。
+将来のメジャーバージョンで削除される予定のため、``rules``への移行が推奨されています。
+過去のブログ記事などを参考にしてパイプラインを作成した場合は、移行してください。
 
 :::
 
@@ -124,17 +159,24 @@ test:
 
 ```yaml
 pages:
+  stage: deploy
   script:
     - make dirhtml
-    - mv _build/html/ public/
+    - mv _build/dirhtml/ public/
   artifacts:
     paths:
       - public
     expire_in: "30 days"
 ```
 
-[artifacts](https://gitlab-docs.creationline.com/ee/ci/yaml/index.html#artifacts)キーワードで、保存するファイルを定義できます。
+[artifacts](https://docs.gitlab.com/ci/yaml/#artifacts)キーワードで、ジョブの成果物として保存するファイルを定義できます。
 上のサンプルはGitLab PagesにSphinxで生成したドキュメントを公開するための設定です。
-[expire_in](https://gitlab-docs.creationline.com/ee/ci/yaml/index.html#artifactsexpire_in)を使って、アーティファクトの保存期限を設定できます。
-GitLabの無料ユーザーの場合、リポジトリの上限が10GiBとなっています。
-必要のないアーティファクトは期限をつけて定期的に削除設定することをオススメします。
+``make dirhtml``の出力先は``_build/dirhtml/``です。
+
+ジョブ名に``pages``を使うのは非推奨です。
+GitLab Pagesに公開する場合は、[pages](https://docs.gitlab.com/ci/yaml/#pages)キーワードを使う書き方が現在の方法です。
+
+[expire_in](https://docs.gitlab.com/ci/yaml/#artifactsexpire_in)を使うと、成果物の保存期限を設定できます。
+期限を指定しないときは、GitLabインスタンスの既定値が使われます。
+GitLab.comの無料プランでは、プロジェクトごとに10GiBまで（リポジトリとLFSを含む）の上限があります。
+成果物はこの上限には含まれませんが、不要になった成果物は期限を決めて自動で削除することをオススメします。
