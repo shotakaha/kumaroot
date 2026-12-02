@@ -7,7 +7,7 @@ variables:
   HUGO_ENV: production
 
 default:
-  image: registry.gitlab.com/pages/hugo/hugo_extended:latest
+  image: ghcr.io/gohugoio/hugo:v0.171.0
   before_script:
     - git submodule update --init --recursive
 
