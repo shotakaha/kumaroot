@@ -49,13 +49,39 @@ GitLab CIの設定は、`.gitlab-ci.yml`というファイルに書きます。
 詳しい書き方は、公式ドキュメントの[CI/CD YAML構文リファレンス](https://docs.gitlab.com/ci/yaml/)を参照してください。
 日本語の版もありますが、英語版が正式な内容です（[日本語版](https://docs.gitlab.com/ja-jp/ci/yaml/)）。
 
-## キーワードをしりたい
+## ステージを分けたい（`stages`）
 
-GitLab CI/CDには、パイプライン全体に対して設定するキーワードと、
-ジョブに対して設定するキーワードがあります。
-キーワードの一覧は、[CI/CD YAML構文リファレンス](https://docs.gitlab.com/ci/yaml/)にまとめられています。
+```yaml
+stages:
+  - test
+  - deploy
 
-## デフォルト設定したい（``default``）
+test:
+  stage: test
+```
+
+`stages`で、パイプラインの実行順を決めます。
+上のサンプルでは、`test`ステージが終わってから`deploy`ステージが動きます。
+各ジョブは`stage`で、どのステージに属するかを指定します。
+`stages`を書かないと、既定で`.pre`、`build`、`test`、`deploy`、`.post`の順になります。
+`stage`を書かないジョブは、`test`ステージに入ります。
+
+## 環境変数を設定したい（`variables`）
+
+```yaml
+variables:
+  BASE_URL: "$CI_PAGES_URL"
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+```
+
+[variables](https://docs.gitlab.com/ci/yaml/#variables)キーワードで、パイプラインで使う環境変数（CI/CD変数）を定義できます。
+パイプライン全体で定義した場合は、すべてのジョブで使われます。
+ジョブで同じ変数名を定義した場合は、ジョブの設定値が優先されます。
+
+`PIP_CACHE_DIR`は、pipがダウンロードしたパッケージを保存する場所です。
+プロジェクトの中に置いておくと、次のキャッシュの節で扱うキャッシュの対象にできます。
+
+## 共通設定をまとめたい（`default`）
 
 ```yaml
 default:
@@ -77,7 +103,7 @@ default:
 :::{note}
 
 パイプラインでPythonを使う場合は、まず仮想環境を作成することが推奨されています。
-そのまま``pip``を使うと以下の警告が出力されます。
+そのまま`pip`を使うと以下の警告が出力されます。
 
 ```console
 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager.
@@ -88,28 +114,12 @@ It is recommended to use a virtual environment instead: https://pip.pypa.io/warn
 
 :::{note}
 
-``before_script``や``image``、``cache``などを、トップレベル（``default``の外）に書くことは非推奨です。
-``default``の中に書くか、ジョブの中に書いてください。
+`before_script`や`image`、`cache`などを、トップレベル（`default`の外）に書くことは非推奨です。
+`default`の中に書くか、ジョブの中に書いてください。
 
 :::
 
-## 環境変数したい（``variables``）
-
-```yaml
-variables:
-  BASE_URL: "$CI_PAGES_URL"
-  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
-```
-
-[variables](https://docs.gitlab.com/ci/yaml/#variables)キーワードで、パイプラインで使う環境変数（CI/CD変数）を定義できます。
-このキーワードは、パイプライン全体に対しても、ジョブに対しても利用できます。
-パイプライン全体で定義した場合は、すべてのジョブで使われます。
-ジョブで同じ変数名を定義した場合は、ジョブの設定値が優先されます。
-
-``PIP_CACHE_DIR``は、pipがダウンロードしたパッケージを保存する場所です。
-プロジェクトの中に置いておくと、次のセクションのキャッシュの対象にできます。
-
-## キャッシュしたい（``cache``）
+## キャッシュを使いたい（`cache`）
 
 ```yaml
 default:
@@ -126,8 +136,8 @@ default:
 `key`フィールドで、キャッシュのIDを指定します。
 上の例では、ブランチ名をもとにしたIDを使っています。
 
-依存関係のファイル（例：Pythonなら``requirements.txt``や``uv.lock``）が変わったときに、キャッシュを作り直したい場合は、``key:files``を使います。
-``key:files``には、ファイルのパスを最大10個まで指定できます。
+依存関係のファイル（例：Pythonなら`requirements.txt`や`uv.lock`）が変わったときに、キャッシュを作り直したい場合は、`key:files`を使います。
+`key:files`には、ファイルのパスを最大10個まで指定できます。
 
 ```yaml
 default:
@@ -141,12 +151,12 @@ default:
 
 :::{note}
 
-``cache``をトップレベル（``default``の外）に書くことは非推奨です。
-``default``の中に書いてください。
+`cache`をトップレベル（`default`の外）に書くことは非推奨です。
+`default`の中に書いてください。
 
 :::
 
-## 実行条件したい（``rules``）
+## 実行条件を指定したい（`rules`）
 
 ```yaml
 test:
@@ -161,20 +171,41 @@ test:
 上のサンプルでは、**コミットされたブランチ名がデフォルトブランチ名と一致しない**場合にテストが走るように設定しています。
 つまり、作業ブランチにコミットしたときに、テストが走るようになっています。
 
-``$CI_COMMIT_BRANCH``は、ブランチのパイプラインでだけ使える変数です。
+`$CI_COMMIT_BRANCH`は、ブランチのパイプラインでだけ使える変数です。
 マージリクエストのパイプラインでは空になります。
-``$CI_COMMIT_REF_NAME``は、タグ名も入るため、ブランチ名だけを判定したい場合は``$CI_COMMIT_BRANCH``を使ってください。
-マージリクエストでもテストを走らせたい場合は、``$CI_PIPELINE_SOURCE == 'merge_request_event'``を条件に加えます。
+`$CI_COMMIT_REF_NAME`は、タグ名も入るため、ブランチ名だけを判定したい場合は`$CI_COMMIT_BRANCH`を使ってください。
+マージリクエストでもテストを走らせたい場合は、`$CI_PIPELINE_SOURCE == 'merge_request_event'`を条件に加えます。
 
 :::{note}
 
-``only``と``except``は、公式で非推奨（deprecated）とされています。
-将来のメジャーバージョンで削除される予定のため、``rules``への移行が推奨されています。
+`only`と`except`は、公式で非推奨（deprecated）とされています。
+将来のメジャーバージョンで削除される予定のため、`rules`への移行が推奨されています。
 過去のブログ記事などを参考にしてパイプラインを作成した場合は、移行してください。
 
 :::
 
-## ファイルを保存したい（``artifacts``）
+## 成果物を保存したい（`artifacts`）
+
+```yaml
+build:
+  script:
+    - make dirhtml
+  artifacts:
+    paths:
+      - _build/dirhtml/
+    expire_in: "30 days"
+```
+
+[artifacts](https://docs.gitlab.com/ci/yaml/#artifacts)キーワードで、ジョブの成果物として保存するファイルを定義できます。
+`paths`には、保存するファイルやディレクトリを指定します。
+上の例では、Sphinxで生成した`_build/dirhtml/`を保存しています。
+
+[expire_in](https://docs.gitlab.com/ci/yaml/#artifactsexpire_in)を使うと、成果物の保存期限を設定できます。
+期限を指定しないときは、GitLabインスタンスの既定値が使われます。
+GitLab.comの無料プランでは、プロジェクトごとに10GiBまで（リポジトリとLFSを含む）の上限があります。
+成果物はこの上限には含まれませんが、不要になった成果物は期限を決めて自動で削除することをオススメします。
+
+## GitLab Pagesに公開したい（`pages`）
 
 ```yaml
 pages:
@@ -186,16 +217,20 @@ pages:
     paths:
       - public
     expire_in: "30 days"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 ```
 
-[artifacts](https://docs.gitlab.com/ci/yaml/#artifacts)キーワードで、ジョブの成果物として保存するファイルを定義できます。
-上のサンプルはGitLab PagesにSphinxで生成したドキュメントを公開するための設定です。
-``make dirhtml``の出力先は``_build/dirhtml/``です。
+GitLab Pagesに公開するには、`public`ディレクトリの中身を成果物として保存します。
+上の例では、Sphinxで生成したドキュメントを`public`に移しています。
+GitLab Pagesは`public`ディレクトリの内容を公開するため、そこに置きます。
 
-ジョブ名に``pages``を使うのは非推奨です。
-GitLab Pagesに公開する場合は、[pages](https://docs.gitlab.com/ci/yaml/#pages)キーワードを使う書き方が現在の方法です。
+ジョブ名に`pages`を使う書き方は、公式で非推奨とされています。
+新しいGitLabでは、[pages](https://docs.gitlab.com/ci/yaml/#pages)キーワードを使う書き方が現在の方法です。
+既存の設定がこの書き方なら、動作には問題ありません。
 
-[expire_in](https://docs.gitlab.com/ci/yaml/#artifactsexpire_in)を使うと、成果物の保存期限を設定できます。
-期限を指定しないときは、GitLabインスタンスの既定値が使われます。
-GitLab.comの無料プランでは、プロジェクトごとに10GiBまで（リポジトリとLFSを含む）の上限があります。
-成果物はこの上限には含まれませんが、不要になった成果物は期限を決めて自動で削除することをオススメします。
+## リファレンス
+
+- [CI/CD YAML構文リファレンス（英語）](https://docs.gitlab.com/ci/yaml/)
+- [CI/CD YAML構文リファレンス（日本語・AI翻訳）](https://docs.gitlab.com/ja-jp/ci/yaml/)
+- [非推奨のキーワード](https://docs.gitlab.com/ci/yaml/deprecated_keywords/)
