@@ -101,7 +101,7 @@ physicsList->RegisterPhysics(new G4StepLimiterPhysics());
 runManager->SetUserInitialization(physicsList);
 ```
 
-Geant4 11.4.0 の附属サンプルでの使用状況は次のとおりです。
+Geant4 11.5.0 の附属サンプルでの使用状況は次のとおりです。
 
 - basic
   - [](./geant4-examples-b2.md)：`FTFP_BERT`に`G4StepLimiterPhysics`を追加
