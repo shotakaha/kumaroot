@@ -1,5 +1,23 @@
 # CHANGELOG.md
 
+## Unreleased
+
+### Fix
+
+- **git/git-gitlab-ci.md**: reorganize headings and use single backticks
+- **git/git-gitlab-ci.md**: replace top sample with a concrete Python CI example
+- **git/git-gitlab-ci.md**: align GitLab CI notes with official docs
+- **hugo/hugo-gitlab.md**: explain cache for uv + hugo CI
+- **hugo/hugo-gitlab.md**: add uv-derived settings to Hugo CI sample
+- **hugo/hugo-gitlab.md**: add uv-based Hugo CI sample
+- **hugo/hugo-gitlab.md**: simplify CI sample and explain its use case
+- **hugo/hugo-gitlab.md**: pin Hugo image to v0.171.0
+- **hugo/hugo-gitlab.md**: remove Docsy npm CI example
+- **hugo/hugo-gitlab.md**: move image, before_script, cache under default keyword
+- **gas-class**: inline toStringTag name instead of readonly property
+- **gas-class**: add property section and readonly caution
+- **gas-class**: simplify opening example and remove per-section cross-references
+
 ## v2026.11.4 (2026-11-27)
 
 ### Feat
