@@ -52,7 +52,7 @@ Geant4の設定スクリプト（`geant4.sh`）は、Fishに対応していま�
 
 // ステップ2：設定を確認する
 (zsh) $ geant4-config --version
-11.4.3
+11.5.0
 ```
 
 Fishを常用している場合は、Geant4を使うときだけZshに切り替えてください。

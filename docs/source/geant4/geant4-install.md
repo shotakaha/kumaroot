@@ -29,16 +29,16 @@ geant4-install-build
 ```text
 ~/geant4
   |-- archives/    # ソース（圧縮ファイル）の保存用
-  |    |-- geant4-v11.4.0.zip
   |    |-- geant4-v11.4.3.zip
-  |-- v11.4.0/    # バージョンごとの作業ディレクトリ（例：下の構成と同じ）
-  |-- v11.4.3/
+  |    |-- geant4-v11.5.0.zip
+  |-- v11.4.3/    # バージョンごとの作業ディレクトリ（例：下の構成と同じ）
+  |-- v11.5.0/
       |-- source/    # ソース一式
       |-- build/     # ビルド用のディレクトリ
       |-- install/   # インストール先のディレクトリ
 ```
 
-zipを展開すると`geant4-v11.4.3/`ができ、それを`v11.4.3/source/`にリネームします。
+zipを展開すると`geant4-v11.5.0/`ができ、それを`v11.5.0/source/`にリネームします。
 展開後のzipファイルは`archives/`に残しておくと、やり直すときに使えます。
 ディスク容量を節約したい場合は、削除しても問題ありません。
 
@@ -49,11 +49,11 @@ zipを展開すると`geant4-v11.4.3/`ができ、それを`v11.4.3/source/`に�
 $ tree ~/geant4 -L 2
 
 // ステップ2：使うバージョンの設定を読み込む
-$ source ~/geant4/v11.4.3/install/bin/geant4.sh
+$ source ~/geant4/v11.5.0/install/bin/geant4.sh
 
 // ステップ3：バージョンを確認する
 $ geant4-config --version
-11.4.3
+11.5.0
 ```
 
 `geant4-config --version`で、インストールしたバージョンが表示されれば完了です。

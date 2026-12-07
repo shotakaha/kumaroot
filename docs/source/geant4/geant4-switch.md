@@ -5,9 +5,9 @@ $ source ~/geant4/v11.3.2/install/bin/geant4.sh
 $ geant4-config --version
 11.3.2
 
-$ source ~/geant4/v11.4.3/install/bin/geant4.sh
+$ source ~/geant4/v11.5.0/install/bin/geant4.sh
 $ geant4-config --version
-11.4.3
+11.5.0
 ```
 
 Geant4のバージョンを切り替えてアプリを作成することは多くないと思いますが、いちおう切り替え方を紹介します。

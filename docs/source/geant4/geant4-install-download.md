@@ -3,18 +3,18 @@
 ```console
 $ mkdir -p ~/geant4/archives
 $ cd ~/geant4/archives
-$ wget https://gitlab.cern.ch/geant4/geant4/-/archive/v11.4.3/geant4-v11.4.3.zip
+$ wget https://gitlab.cern.ch/geant4/geant4/-/archive/v11.5.0/geant4-v11.5.0.zip
 
 $ cd ~/geant4/
-$ unzip archives/geant4-v11.4.3.zip
-$ mv geant4-v11.4.3 v11.4.3/source
+$ unzip archives/geant4-v11.5.0.zip
+$ mv geant4-v11.5.0 v11.5.0/source
 ```
 
 `wget`コマンドでGeant4のソースコードをダウンロードします。
 ダウンロードしたソースコード本体（圧縮ファイル）は`~/geant4/archives/`に保存します。
 
 `unzip`コマンドで圧縮ファイルを展開します。
-展開したソースコード一式は`~/geant4/v11.4.3/source`にリネームします。
+展開したソースコード一式は`~/geant4/v11.5.0/source`にリネームします。
 
 利用可能なGeant4のバージョンは[Geant4公式サイト](https://geant4.web.cern.ch/download/all)で確認できます。
 より古いバージョンが必要な場合は[Geant4のGitHubリポジトリ](https://github.com/Geant4/geant4/releases)で確認できます。
@@ -83,8 +83,8 @@ Geant4のソースコードはウェブ上にあります。
 $ tree ~/geant4 -L 1
 geant4/
 ├── archives/
-│   ├── geant4-v11.4.3.zip  // ダウンロードしたファイル
-├── v11.4.3/
+│   ├── geant4-v11.5.0.zip  // ダウンロードしたファイル
+├── v11.5.0/
 │   ├── source/      // 展開したソースコード一式
 ```
 

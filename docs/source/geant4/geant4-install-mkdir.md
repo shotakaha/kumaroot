@@ -9,7 +9,7 @@ $ mkdir ~/geant4/archives
 
 // バージョンごとのディレクトリを作成する
 $ mkdir ~/geant4/v11.X.Y
-// mkdir ~/geant4/v11.4.3
+// mkdir ~/geant4/v11.5.0
 ```
 
 公式ドキュメントと講習会のインストール手順を参考に、自分なりにアレンジしました。
@@ -21,7 +21,7 @@ $ mkdir ~/geant4/v11.X.Y
 $ tree ~/geant4 -L 1
 geant4
 ├── archives
-└── v11.4.3
+└── v11.5.0
 ```
 
 このようなディレクトリ構成になっていたら、次に進んでください。

@@ -2,7 +2,7 @@
 
 ```console
 // ステップ1：バージョンごとの作業ディレクトリに移動する
-$ cd ~/geant4/v11.4.3/
+$ cd ~/geant4/v11.5.0/
 
 // ステップ2：ビルドする（--parallelで並列処理する）
 $ cmake --build build --parallel
@@ -20,8 +20,8 @@ $ cmake --install build
 ## ディレクトリ構成
 
 ```console
-$ tree ~/geant4/v11.4.3 -L 1
-v11.4.3/
+$ tree ~/geant4/v11.5.0 -L 1
+v11.5.0/
 ├── build/
 ├── install/
 └── source/

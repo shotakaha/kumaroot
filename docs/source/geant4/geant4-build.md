@@ -3,7 +3,7 @@
 ```console
 // 環境を準備する
 $ export G4PROJECT=~/repos/my-geant4-app
-$ source ~/geant4/v11.4.0/install/bin/geant4.sh
+$ source ~/geant4/v11.5.0/install/bin/geant4.sh
 
 // ビルドする
 $ cd $G4PROJECT
