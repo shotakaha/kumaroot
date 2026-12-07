@@ -1,9 +1,10 @@
 # CHANGELOG.md
 
-## Unreleased
+## v2026.12.0 (2026-12-08)
 
 ### Fix
 
+- **geant4/geant4-versions.md**: add Geant4 11.5.0 to version table
 - **git/git-gitlab-ci.md**: reorganize headings and use single backticks
 - **git/git-gitlab-ci.md**: replace top sample with a concrete Python CI example
 - **git/git-gitlab-ci.md**: align GitLab CI notes with official docs
