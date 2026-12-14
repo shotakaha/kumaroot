@@ -289,7 +289,8 @@ $ cd worktrees/<branch-name>
   --title "feat: title" \
   --fill \
   --draft \
-  --assignee @me
+  --assignee @me \
+  --remove-source-branch
 (worktrees/branch-name)$ glab mr view --web
 
 // レビュー対応
@@ -307,7 +308,10 @@ $ glab mr view <id>
 // マージ
 $ glab mr merge <id> --remove-source-branch
 
-// 片付け
+// 片付け（worktreeの中にいると削除できないので、メインのリポジトリに戻る）
+$ cd ../..
+$ git switch main
+$ git pull
 $ git worktree remove worktrees/<branch-name>
 $ git fetch --prune
 $ git worktree prune
