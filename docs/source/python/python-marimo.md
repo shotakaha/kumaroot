@@ -1,22 +1,65 @@
 # ノートブックしたい（`marimo`）
 
 ```console
+$ marimo edit notebook.py
+```
+
+`marimo`は`.py`ファイルとして保存されるリアクティブなPythonノートブックです。
+`.py`なのでGitで差分を確認しやすく、ソースコードとして管理できます。
+
+:::{seealso}
+
+Jupyter Notebookからの移行は下の`marimo convert`、
+ノートブックの環境構築は[`uv`](python-uv.md)も参照してください。
+
+:::
+
+## インストールしたい（`marimo`）
+
+```console
 // uv toolを使ってシステム全体にインストール
 $ uv tool install marimo
 
+// uvを使ってプロジェクトに追加
+$ uv add --group dev marimo
+
 $ marimo --version
-0.23.1
+0.26.1
 
 $ which -a marimo
 /Users/shotakaha/.local/bin/marimo
-
-
-// uvを使ってプロジェクトに追加
-$ uv add --group dev marimo
 ```
 
-Marimoは`uv`でインストールできます。
-インストールした後は、`marimo`コマンドが使えるようになります。
+システム全体で使うなら`uv tool install`、プロジェクトのノートブックで使うなら`uv add --group dev`を使い分けます。
+
+## 編集したい（`marimo edit`）
+
+```console
+$ marimo edit notebook.py
+$ marimo edit
+```
+
+`marimo edit`でノートブックを編集できます。
+引数なしで実行するとMarimoのスタート画面が起動します。
+
+## 新規作成したい（`marimo new`）
+
+```console
+$ marimo new
+```
+
+`marimo new`で空のノートブックを作成できます。
+保存先はファイル名を指定して`marimo edit`で開くか、`Cmd + S`で任意のパスに保存します。
+
+## 実行したい（`marimo run`）
+
+```console
+$ marimo run notebook.py
+$ marimo run --sandbox notebook.py
+```
+
+`marimo run`でノートブックをアプリとして実行できます（読み取り専用）。
+`--sandbox`を付けると、PEP 723のインラインメタデータに書かれた依存関係を`uv`で隔離した環境に入れて実行します。
 
 ## チュートリアルしたい（`marimo tutorial`）
 
@@ -27,73 +70,13 @@ $ marimo tutorial ui
 $ marimo tutorial --help
 ```
 
-`marimo tutorial`コマンドでノートブックの使い方を体験できます。
+`marimo tutorial`でノートブックの使い方を体験できます。
 ローカルサーバーが起動し、ブラウザーが自動で立ち上がります。
 
-`intro | dataflow | ui | markdown | plots | sql | layout | fileformat | markdown-format | for-jupyter-users`のトピックごとのサブコマンドがあります。
+トピックは`intro | dataflow | ui | markdown | plots | sql | layout | fileformat | external-dependencies | markdown-format | for-jupyter-users`です。
 この順番で確認するのが公式でオススメされています。
 
 Jupyter Notebookを使ったことがある場合は`for-jupyter-users`から確認してもいいかもしれません。
-
-## 編集したい（`marimo edit`）
-
-```console
-$ marimo edit notebook.py
-```
-
-`marimo edit`コマンドでノートブックを編集できます。
-引数なしで実行するとMarimoのスタート画面が起動します。
-
-## 実行したい（`marimo run`）
-
-```console
-$ marimo run notebook.py
-$ marimo run --sandbox notebook.py
-```
-
-`marimo run`コマンドでノートブックを実行できます。
-`--sandbox`オプションで、`uv`で隔離した環境で実行できます。
-
-## 新規作成したい（`marimo new`）
-
-```console
-$ marimo new
-$ marimo new "prompt text"
-$ marimo new prompt.txt
-```
-
-`marimo new`コマンドで新しいノートブックを作成できます。
-引数を指定しない場合は、空のノートブックが立ち上がります。
-プロンプト文字列もしくはファイルを指定すると、Marimo AIがノートブックをプロトタイプしてくれます。
-
-:::{seealso}
-
-ヘルプにあったプロンプトを実際に入力してみました。
-
-```console
-$ uvx marimo new "Plot an interactive 3D surface with matplotlib."
-
-Before using marimo's Text-To-Notebook AI feature, you should know:
-
-1. Your prompt will be sent to marimo's API at `https://ai.marimo.app/`
-2. The API uses OpenAI/Anthropic's models to convert your prompt into a notebook
-3. Your prompt is securely stored for caching purposes (fast response times)
-4. No personal data beyond the prompt itself is collected
-5. You can revoke consent at any time by modifying ~/.marimo/state.toml
-
-Do you accept these terms? (y/n)
-```
-
-利用条件に同意すると、
-`numpy`や`matplotlib`などをインポートするノートブックが作成されました。
-この段階ではファイルは`/var/folders/`の中に一時的な名前になっていますが、
-`Cmd + S`で任意のパスに保存できます。
-
-最初のセルを実行すると`ModuleNotFoundError`が発生しましたが
-ノートブック上に表示された`Missing packages`ダイアログにしたがうだけで
-スムーズに`uv`を使ってインストールできました。
-
-:::
 
 ## 移行したい（`marimo convert`）
 
@@ -103,61 +86,88 @@ $ marimo convert notebook.md --output marimo.py
 $ marimo convert notebook.py --output marimo.py
 ```
 
-`marimo convert`コマンドで、既存のJupyter NotebookをMarimo Notebookに変換できます。
+`marimo convert`で既存のノートブックをMarimoノートブックに変換できます。
 
-入力にしていできるファイル形式は
-ノートブック形式（`.ipynb`）、
-Markdown形式（`.md`）、
-スクリプト形式（`.py`）がサポートされています。
+入力には次の形式を指定できます。
 
-`--output`オプションで、出力ファイル名を指定できます。
-指定がない場合は標準出力（`stdout`）に変換した結果が表示されます。
+- ノートブック形式（`.ipynb`）：出力（outputs）は削除されます
+- Markdown形式（`.md`）：`{python}`のコードフェンスだけが変換されます
+- スクリプト形式（`.py`）：py:percent形式が対象です。すでにMarimoノートブックなら変換しません
+
+`--output`で出力ファイル名を指定できます。
+指定がない場合は標準出力（`stdout`）に結果が表示されます。
 
 :::{note}
 
-Jupyter Notebook -> Marimo Notebookへの一方向変換コマンドです。
+`convert`はJupyter Notebookから Marimo Notebookへの一方向の変換です。
 
 :::
 
 ## 配布したい（`marimo export`）
 
 ```console
-$ marimo export html marimo_nb.py
-$ marimo export html-wasm marimo_nb.py
-$ marimo export ipynb marimo_nb.py
-$ marimo export md marimo_nb.py
-$ marimo export script marimo_nb.py
+$ marimo export html marimo.py
+$ marimo export html-wasm marimo.py
+$ marimo export ipynb marimo.py
+$ marimo export md marimo.py
+$ marimo export script marimo.py
+$ marimo export pdf marimo.py -o marimo.pdf
 ```
 
-`marimo export`コマンドでMarimoノートブックを配布できる形式に変換できます。
-配布形式は`export`のサブコマンドとして用意されてます。
-
-:::{note}
-
-既存のMarimo Notebookに対して、配布できる形式のスナップショットを作成するコマンドのようです。
-
-`convert`の逆操作ではないようです（要確認）。
-
-:::
+`marimo export`でMarimoノートブックを配布用の形式に書き出せます。
+`ipynb`は実行結果を含むJupyter Notebookとして書き出します。
+`convert`とは逆向きの変換です。
 
 ## チェックしたい（`marimo check`）
 
 ```console
 $ marimo check .
-$ marimo check marimo_nb.py --fix
+$ marimo check marimo.py --fix
+$ marimo check . --strict
 ```
 
-`marimo check`コマンドでMarimo Notebookの構文チェックができます。
-`--fix`オプションで自動修正できます。
-`--strict`オプションでwarningもerrorとみなし厳格チェックできます。
-CIなどで使う際に有効かもしれません。
+`marimo check`でMarimoノートブックの構文と規則をチェックできます。
+`--fix`で自動修正、`--strict`でwarningもerrorとして扱えます。
+CIで使うと便利です。
 
-## Marimo or Jupyter
+## サンプルを見たい（KumaROOTのサンプル）
 
-Marimo NotebookとJupyter Notebookは解析のフェーズに合わせて
-使い分けるのがよさそうです。
+`marimo/`に置いたサンプルを、HTMLに書き出したものを載せています。
+HTMLは実行結果つきで読めます。
 
-解析の方向性を模索している段階では、セルの実行順序に依存しないJupyter Notebookのほうが思いつくままに試行錯誤できてよさそうです
-（この段階ではソースコードもGit管理しなくてもいいかも）。
+| サンプル | 内容 |
+| --- | --- |
+| [python-bs4](../_static/marimo/python-bs4.html) | python-bs4 |
+| [python-index](../_static/marimo/python-index.html) | python-index |
+| [python-matplotlib](../_static/marimo/python-matplotlib.html) | python-matplotlib |
+| [python-pandas-dataframe](../_static/marimo/python-pandas-dataframe.html) | データフレームしたい（pd.DataFrame） |
+| [python-pandas-gps](../_static/marimo/python-pandas-gps.html) | 位置情報したい（GeoPandas） |
+| [python-pandas-histogram](../_static/marimo/python-pandas-histogram.html) | ヒストグラムしたい（pd.DataFrame.plot） |
+| [python-pendulum](../_static/marimo/python-pendulum.html) | 日時したい（pendulum） |
+| [python-platform](../_static/marimo/python-platform.html) | python-platform |
+| [python-platformdirs](../_static/marimo/python-platformdirs.html) | python-platformdirs |
+| [python-pydantic](../_static/marimo/python-pydantic.html) | python-pydantic |
+| [python-random](../_static/marimo/python-random.html) | 擬似乱数したい（random / secrets） |
+| [python-re](../_static/marimo/python-re.html) | python-re |
+| [python-requests](../_static/marimo/python-requests.html) | python-requests |
+| [python-scipy-interpolate](../_static/marimo/python-scipy-interpolate.html) | python-scipy-interpolate |
+| [python-scipy-special-erf](../_static/marimo/python-scipy-special-erf.html) | python-scipy-special-erf |
+| [python-tomllib](../_static/marimo/python-tomllib.html) | python-tomllib |
+| [python-tqdm](../_static/marimo/python-tqdm.html) | python-tqdm |
+| [python-urllib](../_static/marimo/python-urllib.html) | python-urllib |
 
-ある程度、方向性が固まってきて、データセットを変更しながら反復処理するような段階でMarimo Notebookに移行して、ソースコードを管理しながら解析を進めるのがよさそうです。
+HTMLの生成は`task examples:export`で行います（`marimo/`で`uv run python -m marimo export html`を実行しています）。
+`python-gitlab`・`python-pexpect`・`root-pyroot`は、GitLabのトークン、SSH接続先、PyROOTなどの外部環境が必要なためHTMLにしていません。
+`marimo/`の`.py`を直接`marimo edit`で開いて使ってください。
+
+## 比較したい（Jupyter Notebook）
+
+解析のフェーズに合わせて、MarimoとJupyterを使い分けるのがよさそうです。
+
+- 方向性を探っている段階：Jupyter Notebookで思いつくままに試行錯誤する。状態が実行順序に依存するので、この段階ではGit管理しなくてもよい
+- 方向性が固まり、データを変えながら繰り返し処理する段階：Marimo Notebookに移行し、ソースコードとして管理しながら進める
+
+## リファレンス
+
+- [marimo](https://marimo.io/)
+- [marimo ドキュメント](https://docs.marimo.io/)

@@ -2,10 +2,6 @@
 # Project
 ##################################################
 
-# Jupyter notebooks (generated from jupytext .py files)
-docs/notebooks/**/*.ipynb
-docs/notebooks/**/.ipynb_checkpoints
-docs/examples/**/*.ipynb
 docs/source/_static/kumaroot.pdf
 docs/source/_tags/
 _build
@@ -888,3 +884,11 @@ TSWLatexianTemp*
 
 # Built Visual Studio Code Extensions
 *.vsix
+
+# marimo runtime caches and files written by app runs
+marimo/__marimo__/
+marimo/content_*
+
+# Exported marimo HTML and app data (not committed for now)
+docs/source/_static/marimo/
+marimo/data/

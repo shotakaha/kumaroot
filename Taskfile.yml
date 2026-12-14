@@ -77,10 +77,17 @@ tasks:
   # Code example management tasks
   # ============================================================================
 
-  examples:sync:
-    desc: Synchronize Python examples with jupytext (py -> ipynb -> md)
+  examples:export:
+    desc: Export marimo apps in marimo/ to HTML under docs/source/_static/marimo/
+    dir: marimo
     cmds:
-      - uv run jupytext --sync
+      - |
+        for f in python-*.py; do
+          case "$f" in
+            python-gitlab.py|python-pexpect.py) continue ;;  # need external services; see docs
+          esac
+          uv run --project .. python -m marimo export html "$f" -f -o "../docs/source/_static/marimo/${f%.py}.html"
+        done
 
   # ============================================================================
   # Dependency management tasks - Update and check dependencies

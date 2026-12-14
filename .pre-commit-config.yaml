@@ -5,11 +5,6 @@ repos:
   - id: commitizen
     stages:
       - commit-msg
-#- repo: https://github.com/mwouts/jupytext
-#  rev: v1.16.4b
-#  hooks:
-#  - id: jupytext
-#    args: ["--sync", "mystmd/*.md"]
 #- repo: https://github.com/kynan/nbstripout
 #  rev: 0.7.1
 #  hooks:
