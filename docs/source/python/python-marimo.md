@@ -9,7 +9,7 @@ $ marimo edit notebook.py
 
 :::{seealso}
 
-Jupyter Notebookからの移行は[`jupytext`](python-jupytext.md)、
+Jupyter Notebookからの移行は下の`marimo convert`、
 ノートブックの環境構築は[`uv`](python-uv.md)も参照してください。
 
 :::
@@ -129,6 +129,36 @@ $ marimo check . --strict
 `marimo check`でMarimoノートブックの構文と規則をチェックできます。
 `--fix`で自動修正、`--strict`でwarningもerrorとして扱えます。
 CIで使うと便利です。
+
+## サンプルを見たい（KumaROOTのサンプル）
+
+`marimo/`に置いたサンプルを、HTMLに書き出したものを載せています。
+HTMLは実行結果つきで読めます。
+
+| サンプル | 内容 |
+| --- | --- |
+| [python-bs4](../_static/marimo/python-bs4.html) | python-bs4 |
+| [python-index](../_static/marimo/python-index.html) | python-index |
+| [python-matplotlib](../_static/marimo/python-matplotlib.html) | python-matplotlib |
+| [python-pandas-dataframe](../_static/marimo/python-pandas-dataframe.html) | データフレームしたい（pd.DataFrame） |
+| [python-pandas-gps](../_static/marimo/python-pandas-gps.html) | 位置情報したい（GeoPandas） |
+| [python-pandas-histogram](../_static/marimo/python-pandas-histogram.html) | ヒストグラムしたい（pd.DataFrame.plot） |
+| [python-pendulum](../_static/marimo/python-pendulum.html) | 日時したい（pendulum） |
+| [python-platform](../_static/marimo/python-platform.html) | python-platform |
+| [python-platformdirs](../_static/marimo/python-platformdirs.html) | python-platformdirs |
+| [python-pydantic](../_static/marimo/python-pydantic.html) | python-pydantic |
+| [python-random](../_static/marimo/python-random.html) | 擬似乱数したい（random / secrets） |
+| [python-re](../_static/marimo/python-re.html) | python-re |
+| [python-requests](../_static/marimo/python-requests.html) | python-requests |
+| [python-scipy-interpolate](../_static/marimo/python-scipy-interpolate.html) | python-scipy-interpolate |
+| [python-scipy-special-erf](../_static/marimo/python-scipy-special-erf.html) | python-scipy-special-erf |
+| [python-tomllib](../_static/marimo/python-tomllib.html) | python-tomllib |
+| [python-tqdm](../_static/marimo/python-tqdm.html) | python-tqdm |
+| [python-urllib](../_static/marimo/python-urllib.html) | python-urllib |
+
+HTMLの生成は`task examples:export`で行います（`marimo/`で`uv run python -m marimo export html`を実行しています）。
+`python-gitlab`・`python-pexpect`・`root-pyroot`は、GitLabのトークン、SSH接続先、PyROOTなどの外部環境が必要なためHTMLにしていません。
+`marimo/`の`.py`を直接`marimo edit`で開いて使ってください。
 
 ## 比較したい（Jupyter Notebook）
 

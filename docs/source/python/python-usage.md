@@ -47,7 +47,6 @@ python-rich
 maxdepth: 1
 ---
 python-jupyter
-python-jupytext
 python-marimo
 ```
 
