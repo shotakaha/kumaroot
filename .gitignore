@@ -2,10 +2,6 @@
 # Project
 ##################################################
 
-# Jupyter notebooks (generated from jupytext .py files)
-docs/notebooks/**/*.ipynb
-docs/notebooks/**/.ipynb_checkpoints
-docs/examples/**/*.ipynb
 docs/source/_static/kumaroot.pdf
 docs/source/_tags/
 _build
