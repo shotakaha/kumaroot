@@ -124,7 +124,7 @@ docs/source/<category>/<category>-<content>.md
 - **インデックス（主要）**：`root/root-usage.md`, `python/python-usage.md`
 - **インストール方法**：`root/root-install.md`, `python/python-install.md`
 - **機能・使い方**：`root/root-th1-fill.md`, `python/python-pathlib.md`
-- **画像・スクリーンショット**：`emacs/fig/mac-key01.png`, `git/fig/git-status.png`
+- **画像・スクリーンショット**：`emacs/fig/mac-key01.png`
 
 ### ドキュメントのプレビュー
 
