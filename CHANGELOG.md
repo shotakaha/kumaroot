@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## Unreleased
+
+### Fix
+
+- **geant4/geant4-install.md**: show v11.4.0 alongside v11.4.3 and v11.5.0 in directory tree
+- **geant4/geant4-examples.md**: re-verify examples, units, and physics lists against Geant4 11.5.0
+- **geant4/geant4-install*.md**: update install steps to v11.5.0
+
 ## v2026.12.0 (2026-12-08)
 
 ### Fix
