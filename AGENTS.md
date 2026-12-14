@@ -147,8 +147,9 @@ Other directories at the repository root:
 
 - `changelogs/` — yearly changelog archives (`2022.md` to `2024.md`)
 - `g4examples/` — Geant4 example copies and their `Taskfile.yml` (see [`g4examples/README.md`](./g4examples/README.md))
-- `mystmd/`, `notebooks/` — generated Markdown and notebooks from `docs/examples/python/` (see [Python Examples](#python-examples-jupytext-with-jupyter-notebooks))
-- `scripts/` — standalone Python scripts (`*.py`)
+- `mystmd/` — generated MyST Markdown from `docs/examples/python/` (see [Python Examples](#python-examples-jupytext-with-jupyter-notebooks))
+- `notebooks/` — **legacy**: output of the pre-2026 jupytext setup, not regenerated. Do not edit; use `docs/examples/python/` instead
+- `scripts/` — **legacy**: a stale copy (last updated 2024-12) of `docs/examples/python/`, not managed by jupytext. Do not edit; use `docs/examples/python/` instead
 
 ### File Naming Convention
 
@@ -480,8 +481,8 @@ For technical reference docs:
 
 ### Building and Deploying
 
-- **Read the Docs (automatic)**: Push to main → RTD builds automatically
-- **GitHub Pages (automatic)**: `.github/workflows/static.yml` builds with `make dirhtml` and deploys on every push to main (also runnable manually)
+- **Read the Docs (automatic, canonical)**: Push to main → RTD builds automatically. RTD is the primary public site and the URL to link to
+- **GitHub Pages (automatic, mirror)**: `.github/workflows/static.yml` builds with `make dirhtml` and deploys on every push to main (also runnable manually). It runs alongside RTD as a redundant mirror; do not treat it as the source of truth
 - **PR check (automatic)**: `.github/workflows/pr_test.yml` runs `make dirhtml` on pull requests targeting main, which catches a broken Sphinx build before merge
 - **Weekly changelog (automatic)**: `.github/workflows/update_changelog.yml` runs every Monday (UTC) and commits an updated `CHANGELOG.md` to main
 - **Local preview**: `task docs:serve` (live reload), or `cd docs && make html`
