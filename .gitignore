@@ -884,3 +884,7 @@ TSWLatexianTemp*
 
 # Built Visual Studio Code Extensions
 *.vsix
+
+# marimo runtime caches and files written by app runs
+marimo/__marimo__/
+marimo/content_*
