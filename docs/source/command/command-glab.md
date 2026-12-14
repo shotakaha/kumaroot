@@ -9,7 +9,7 @@ $ glab issue list
 $ glab issue view issue番号
 
 // ブランチを作成
-$ glab issue checkout issue番号
+$ git switch -c ブランチ名
 
 // MRドラフトを作成
 $ glab mr create --draft --fill
@@ -19,7 +19,14 @@ $ glab mr view --web
 `glab`でGitLabリポジトリを操作できます。
 プロジェクトの`.git/config`から自動でリポジトリを判別して、操作対象にしてくれます。
 
-## インストールしたい
+:::{seealso}
+
+- [`git`](./command-git.md)
+- [`ghq`](./command-ghq.md)
+
+:::
+
+## インストールしたい（`glab`）
 
 ```console
 $ brew install glab
@@ -81,13 +88,13 @@ $ glab auth login --hostname gitlab.com
 認証方法で`Web`を選択しました。
 ブラウザが起動したので、画面にしたがって承認しました。
 ドメイン選択では、そのままEnterを押しました。
-デフォルト値（`[giblab.com,gitlab.com:443,registory.gitlab.com]`）が設定されました。
+デフォルト値（`[gitlab.com,gitlab.com:443,registry.gitlab.com]`）が設定されました。
 Gitプロトコルは`SSH`を選択しました。
 設定した内容が`~/.config/glab-cli/config.yml`に保存されました。
 
 :::{note}
 
-GitLabプロトコルは`SSH`もしくは`HTTPS`から選択します。
+Gitプロトコルは`SSH`もしくは`HTTPS`から選択します。
 `HTTP`は選択してはいけません。
 
 また、`SSH`を選択する場合、あらかじめGitLabにSSH鍵を登録しておく必要があります。
@@ -114,9 +121,6 @@ $ glab auth login --hostname gitlab.com
 ✓ Configuration saved to /Users/<username>/.config/glab-cli/config.yml
 ```
 
-（あとで実行した結果を載せる）
-（トークンはほぼ同時にGitLab上で作成して待機しておくとよさそう）
-
 :::{note}
 
 トークンには`api`と`write_repository`権限を付与する必要があります。
@@ -129,29 +133,30 @@ The minimum required scopes are 'api' and 'write_repository'.
 
 :::
 
+トークンは、ログインプロンプトの前にGitLab上で作成しておくとスムーズです。
 
 ## イシューしたい（`glab issue`）
 
 ```console
 // イシューを確認
-$ glab issue list         # オープンなイシュー覧
-$ glab issue list --all   # すべてのイシュー一覧（open/closed）
-$ glab issue list --search "SEARCH_WARD"     # キーワード検索
-$ glab issue list --label "bug,enhancement"  # ラベル検索
+$ glab issue list                                 # オープンなイシュー覧
+$ glab issue list --all                           # すべてのイシュー一覧（open/closed）
+$ glab issue list --search "SEARCH_WORD"          # キーワード検索
+$ glab issue list --label "bug,enhancement"       # ラベル検索
 
 // イシューを表示
-$ glab issue view <issue_id>                # イシューの詳細
-$ glab issue view <issue_id> --web          # ブラウザで開く
-$ glab issue note <issue_id> --message "comment"    # コメントを追加
-$ glab issue note <issue_id>                # エディタを開く
+$ glab issue view <issue_id>                      # イシューの詳細
+$ glab issue view <issue_id> --web                # ブラウザで開く
+$ glab issue note <issue_id> --message "comment"  # コメントを追加
+$ glab issue note <issue_id>                      # エディタを開く
 
 // イシューを作成
-$ glab issue create    # イシューを作成（interactive）
+$ glab issue create                               # イシューを作成（interactive）
 $ glab issue create --title "title" --description "desc"
 
 // イシューを更新
 $ glab issue update <id> --title "new title"
-$ glab issue update <id> --description = "new desc"
+$ glab issue update <id> --description "new desc"
 $ glab issue update <id> --assignee @username
 $ glab issue update <id> --label "bug,high"
 
@@ -168,6 +173,7 @@ $ glab issue unsubscribe <id>
 `list`でイシューの一覧を取得し、
 `view 番号`でイシューの詳細を確認できます。
 `create`で新しいイシューを作成できます。
+`update`でタイトルや説明、担当者、ラベルを変更できます。
 
 :::{tip}
 
@@ -186,7 +192,7 @@ $ glab mr list --all
 // MRの詳細
 $ glab mr view <mr_id>
 $ glab mr view <mr_id> --web
-$ glab mr note <mr_id> --message "comment"
+$ glab mr note -m "comment" <mr_id>
 
 // MRを作成
 $ glab mr create
@@ -197,17 +203,15 @@ $ glab mr create --target-branch develop
 // MRの状態管理
 $ glab mr approve <mr_id>
 $ glab mr merge <mr_id>
-$ glab close <mr_id>
-$ glab reopen <mr_id>
-$ glab revoke <mr_id>
-$ glab delete <mr_id>
-$ glab subscribe <mr_id>
-$ glab unsubscribe <mr_id>
+$ glab mr close <mr_id>
+$ glab mr reopen <mr_id>
+$ glab mr revoke <mr_id>
+$ glab mr delete <mr_id>
+$ glab mr subscribe <mr_id>
+$ glab mr unsubscribe <mr_id>
 ```
 
-`glab mr`コマンドでマージリクエスト（MR）を操作できます。
-
-`glab mr`でマージリクエスト（MR）を操作ができます。
+`glab mr`でマージリクエスト（MR）を操作できます。
 さらにサブコマンドを持ち、
 `list`でMRの一覧を取得し、
 `view 番号`でMRの詳細を確認できます。
@@ -219,8 +223,6 @@ $ git switch ブランチ名
 $ glab mr create --draft --fill
 ```
 
-
-
 `git switch`で作業ブランチに移動し、`glab mr create`で新しいMRを作成できます。
 `--draft`オプションでMRドラフトを作成できます。
 `--fill`オプションでコミットメッセージからタイトルと本文を自動入力してくれます。
@@ -230,7 +232,7 @@ $ git add ファイル名
 $ git commit
 $ git fetch origin
 $ git merge origin/main  # or git rebase origin/main
-$ git push  # or git push -u origin ブランチ名
+$ git push               # or git push -u origin ブランチ名
 ```
 
 ローカルにあるリポジトリの操作は、いつも通り`git`を使います。
@@ -239,70 +241,78 @@ $ git push  # or git push -u origin ブランチ名
 
 ```console
 $ glab ci status
+$ glab ci status --live
+$ glab ci list
 $ glab ci view --web
+$ glab ci trace <job_name>
+$ glab ci retry <job_name>
 ```
 
 `glab ci`でパイプラインを操作できます。
+`status`で最新のパイプラインの状態を確認し、`--live`を付けると完了まで更新され続けます。
+ジョブのログは`trace`で、失敗したジョブは`retry`で再実行できます。
 
-## ワークフロー
+## 開発からマージまでしたい（ワークフロー）
 
 ```console
-# 新issueを起票（「なぜやるのか」→「なにをやるのか」を明確にする）
+// 新issueを起票（「なぜやるのか」→「なにをやるのか」を明確にする）
 $ glab issue create \
   --title "Add feature" \
-  --description "## 概要 ...\n\n## 具体的 ..." \
+  --description - \
   --label "Type::Feature" \
   --label "Priority::High"
 
-# 既存のissueを確認
-$ glab issue list --assignee <username>
+// 既存のissueを確認
+$ glab issue list --assignee @me
 $ glab issue view <id>
 
-# worktreeを作成
+// worktreeを作成
 $ git fetch origin
-$ git worktree add -B <branch-name> worktrees/<branch-name> origin/main
+$ git worktree add -b <branch-name> worktrees/<branch-name> origin/main
 $ cd worktrees/<branch-name>
-(worktrees/branch-name)$ git push -u origin <branch-name>
 
-# コーディング
-# Make changes
+// コーディング
+// Make changes
 (worktrees/branch-name)$ git add --all
 (worktrees/branch-name)$ git commit -m "feat: summary (refs #<id>)"
-(worktrees/branch-name)$ git push
+(worktrees/branch-name)$ git push -u origin <branch-name>
 
-# パイプラインの確認
+// パイプラインの確認
 (worktrees/branch-name)$ glab ci status
-(worktrees/branch-name)$ glab pipeline list
+(worktrees/branch-name)$ glab ci list
 
-# マージリクエスト（下書き）を作成
-# パイプラインが成功したら、MRの下書きを作成
+// マージリクエスト（下書き）を作成
+// パイプラインが成功したら、MRの下書きを作成
 (worktrees/branch-name)$ glab mr create \
   --source-branch <branch-name> \
   --target-branch main \
-  --title "feat: title"
+  --title "feat: title" \
   --fill \
   --draft \
   --assignee @me
 (worktrees/branch-name)$ glab mr view --web
 
-# レビュー対応
-# Fix feedbacks
+// レビュー対応
+// Fix feedbacks
 (worktrees/branch-name)$ git add -A
 (worktrees/branch-name)$ git commit -m "fix: address review comments (refs #id)"
 (worktrees/branch-name)$ git push
 
-# マージリクエストを更新
+// マージリクエストを更新
 $ glab mr update <id> \
-  --description "## 概要...\n\n## 変更点 ...\n\nCloses #<id>"
+  --description - \
   --ready
 $ glab mr view <id>
 
-# マージ
-$ glab mr merge --delete-source-branch
+// マージ
+$ glab mr merge <id> --remove-source-branch
 
-# 片付け
+// 片付け
 $ git worktree remove worktrees/<branch-name>
 $ git fetch --prune
-$ git worktrees prune
+$ git worktree prune
 $ git branch -d <branch-name>
 ```
+
+`--description -`は、エディタを開いてMRやイシューの本文を書けます。
+`"...\n..."`のように書くと、改行ではなく`\n`の文字がそのまま入るため、エディタで書くか`--description-file`でファイルから読み込むのがおすすめです。
