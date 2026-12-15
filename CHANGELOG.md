@@ -1,12 +1,35 @@
 # CHANGELOG.md
 
-## Unreleased
+## v2026.12.1 (2026-12-15)
 
 ### Fix
 
+- **git-config**: dedupe settings and add recommended user config
+- **git-config**: clarify scope, fix typos and anonymize user examples
+- **git-init**: retitle init page and correct rm -rf guidance
+- **git-help**: retitle help page and normalize code formatting
+- **git-install**: retitle install page and link Git LFS page
+- **git-merge**: expand merge page with usage and conflict handling
+- **git-checkout**: correct alias, git version and restore note
+- **git/git-switch.md**: -cでの作成同時切り替えやリモート追跡・--detach・注意点を追記した
+- **git/git-tag.md**: 誤字と記法を修正し、注釈付きタグ・確認・切り替え・注意点を追記した
+- **git/git-log.md**: 冒頭説明と記法を整理し、主要なオプション例・出力例・seealsoを追記した
+- **git/git-restore.md**: restoreの概要と注意点・主要オプション例・seealsoを追記した
+- **git/git-commit.md**: 記法と文体を整理し、主要なオプション例・注意点・seealsoを追記した
+- **git/git-add.md**: ステージの説明を修正し、主要なオプション例とseealsoを追記した
+- **git/git-status.md**: 出力例を散文で説明し、短い表示とseealsoを追記した
+- **git/git-branch.md**: branchの説明を修正し、名前変更・リモート一覧・詳細表示・現在のブランチ名を追記した
+- **command/command-glab.md**: worktree片付け前にmainへ戻る手順とMR作成時のsource branch削除を追加
+- **command/command-glab.md**: glabの誤ったコマンド・フラグを修正し標準構成に揃えた
+- **python-marimo**: link to marimo sample apps and drop jupytext page
+- **python-marimo**: update for marimo 0.26.1 and align headings with other pages
 - **geant4/geant4-install.md**: show v11.4.0 alongside v11.4.3 and v11.5.0 in directory tree
 - **geant4/geant4-examples.md**: re-verify examples, units, and physics lists against Geant4 11.5.0
 - **geant4/geant4-install*.md**: update install steps to v11.5.0
+
+### Refactor
+
+- **examples**: convert docs/examples/python jupytext scripts to marimo apps
 
 ## v2026.12.0 (2026-12-08)
 
