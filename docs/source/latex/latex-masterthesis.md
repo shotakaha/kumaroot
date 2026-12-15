@@ -60,9 +60,13 @@ masterthesis
   |    |-- math.tex
   |    |-- physics.tex
   |    |-- hyperref.tex
+  |    |-- macros.tex
   |
   |-- src/
-  |    |-- main.tex
+  |    |-- title/
+  |    |    |-- title.tex
+  |    |-- abstract/
+  |    |    |-- abstract.tex
   |    |-- ch1/
   |    |    |-- ch1.tex
   |    |    |-- fig1.pdf
@@ -71,6 +75,10 @@ masterthesis
   |    |    |-- ch2.tex
   |    |    |-- fig3.pdf
   |    |    |-- fig4.pdf
+  |    |-- thanks/
+  |    |    |-- thanks.tex
+  |    |-- refs/
+  |    |    |-- refs.tex
   |
   |-- references/
   |    |-- biblatex_format.bib
@@ -95,12 +103,12 @@ masterthesis
 
 | パス | 内容 | Git管理 |
 |---|---|---|
-| `latexmkrc` | ビルドの設定 | True |
-| `Makefile` | タイプセットの手順書 | True |
-| `main.tex` | ビルド対象のファイル | True |
-| `preamble` | プリアンブル設定の保存先 | True |
-| `src` | 本文ファイルの保存先 | True |
-| `references` | 文献ファイルの保存先 | True |
+| `latexmkrc` | ビルドの設定 | 〇 |
+| `Makefile` | タイプセットの手順書 | 〇 |
+| `main.tex` | ビルド対象のファイル | 〇 |
+| `preamble` | プリアンブル設定の保存先 | 〇 |
+| `src` | 本文ファイルの保存先 | 〇 |
+| `references` | 文献ファイルの保存先 | 〇 |
 | `_aux` | `aux`ファイルの出力先 | `.gitignore`に追加 |
 | `_build` | ビルドしたPDFの出力先 | `.gitignore`に追加 |
 | `_shared` | 関係者に回覧した原稿データ | `.gitignore`に追加 |
@@ -188,7 +196,7 @@ $aux_dir = "_aux";
 
 % 表紙の情報を入力
 \title{修士論文}
-\author{僕}
+\author{著者名}
 
 \begin{document}
 
@@ -227,6 +235,7 @@ $ latexmk main.tex
 \usepackage{luatexja}
 \usepackage{luatexja-fontspec}
 \usepackage{luatexja-ruby}
+\usepackage{graphicx}
 
 % 参考文献の設定
 \usepackage{biblatex}
@@ -274,18 +283,17 @@ $ latexmk main.tex
 % ...
 \include{src/chN/chN}
 
-% 謝辞
 \include{src/thanks/thanks}
 
 % 参考文献
-\printbibliograpy[title={参考文献}]
+\printbibliography[title={参考文献}]
 
 \end{document}
 ```
 
 ## ページの設定
 
-用紙サイズはA4（297mm x 210mm）に設定し、
+用紙サイズはA4（210mm x 297mm）に設定し、
 フォントサイズ（`fontsize` / `jafontsize`）や
 行あたりの文字数（`line_length`）はお好みで設定してください。
 
@@ -307,9 +315,7 @@ TeX Liveの和文フォントは、源ノフォント（源ノ明朝、源ノ角
 ```latex
 \begin{titlepage}
 
-\begingroup
 修士論文
-\endgroup
 
 \begingroup
 \Large
@@ -318,7 +324,7 @@ TeX Liveの和文フォントは、源ノフォント（源ノ明朝、源ノ角
 \endgroup
 
 \begingroup
-\includegraphics[0.3\textwidth]{ロゴ.pdf}
+\includegraphics[width=0.3\textwidth]{ロゴ.pdf}
 \endgroup
 
 \begingroup
@@ -343,8 +349,8 @@ TeX Liveの和文フォントは、源ノフォント（源ノ明朝、源ノ角
 
 ## 参考文献の管理
 
-参考文献の管理は文献管理ソフトやオンラインのサービスを利用するとよいとです。
-これは、日頃から使い慣れておく必要があります。
+参考文献の管理は文献管理ソフトやオンラインのサービスを利用するとよいです。
+文献管理ツールは、日頃から使い慣れておくとよいです。
 
 修論の文献リストを出力する場合は[biblatex](./latex-biblatex.md)パッケージを使います。
 文献ファイルはBibTeX形式で保存します。
@@ -373,9 +379,8 @@ TeX Liveの和文フォントは、源ノフォント（源ノ明朝、源ノ角
 
 % 本文
 
-\include{ch1/ch1.tex}
-\include{ch2/ch2.tex}
-\include{ch2/ch2.tex}
+\include{src/ch1/ch1}
+\include{src/ch2/ch2}
 
 % 補遺
 
