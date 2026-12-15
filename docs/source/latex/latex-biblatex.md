@@ -80,6 +80,36 @@ $ lualatex ファイル名.tex
 $ texdoc biblatex
 ```
 
+## 出力スタイルの選択肢を知りたい
+
+組み込みスタイルは次のとおりです。
+
+- `numeric`（既定）、`alphabetic`、`authoryear`、`authortitle`、`verbose`
+- 各スタイルの`-comp`、`-ibid`、`-verb`などの派生スタイル
+- `standard`、`reading`、`draft`、`debug`
+
+APA、IEEE、Chicagoなどは、追加のパッケージで提供されています。
+
+| 出力スタイル | パッケージ | 設定例 |
+|---|---|---|
+| APA | `biblatex-apa` | 別途インストールが必要 |
+| IEEE | `biblatex-ieee` | 別途インストールが必要 |
+| Chicago | `biblatex-chicago` | `style=chicago-authordate` / `style=chicago-notes` |
+
+```latex
+\usepackage[backend=biber,style=chicago-authordate]{biblatex}
+```
+
+`biblatex-apa`と`biblatex-ieee`は、この環境ではインストールしていないため動作を確認していません。
+インストール後に、各パッケージのドキュメントで設定値を確認してください。
+
+:::{note}
+
+biblatexはCSL（Citation Style Language）を直接読み込めません。
+CSLのスタイルを使う場合は、Pandocなど`citeproc`に対応したツールを使います。
+
+:::
+
 ## バックエンドを切り替えたい（`backend`）
 
 ```latex
