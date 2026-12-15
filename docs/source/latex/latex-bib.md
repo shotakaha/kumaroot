@@ -1,4 +1,4 @@
-# 文献リストしたい（`.bib`）
+# 文献リストを管理したい（`.bib`）
 
 ```bibtex
 @種類{引用キー,
@@ -28,13 +28,13 @@
 }
 ```
 
-このサンプルは`Zotero`という文献管理ツールから出力したものです。
+このサンプルは、Zoteroなどの文献管理ツールで出力される形式の例です。
 BibLaTeXファイルは手動でも作成できますが、
 文献管理ツールを使うのがよいと思います。
 
 ## 文献の形式
 
-同じ`.bib`ファイルにも**BibTeX形式**と**BibLaTeX形式**の2種類があります。
+`.bib`ファイルの形式には**BibTeX形式**と**BibLaTeX形式**の2種類があります。
 
 BibTeX形式は1985年に開発され、長い間使われてきた形式です。
 古いプロジェクトや既存のスタイルを利用する場合には、
@@ -62,8 +62,8 @@ BibLaTeXは、BibTeX形式に最適化された古いスタイルファイルと
 | `book` | 書籍 |
 | `booklet` | 小冊子 |
 | `inbook` | 書籍の一部 |
-| `proceedings` | プロシーディングス（の全体）|
-| `inproceedings` | プロシーディングスの一部 |
+| `proceedings` | 会議録の全体 |
+| `inproceedings` | 会議録に掲載された論文 |
 | `manual` | 操作マニュアル |
 | `masterthesis` | 修士論文 |
 | `phdthesis` | 博士論文 |
@@ -109,7 +109,6 @@ BibLaTeX固有のフィールドは、説明の末尾に「（BibLaTeX）」と�
 | `issn` | 雑誌のISSN番号 |
 | `url` | 文献のURL |
 | `eprint` | プレプリントの識別子 |
-| `language` | 文献の言語 |
 | `date` | 発行日（BibLaTeX） |
 | `urldate` | URLの最終アクセス日（BibLaTeX） |
 | `langid` | 文献の言語（BibLaTeX） |
@@ -117,7 +116,7 @@ BibLaTeX固有のフィールドは、説明の末尾に「（BibLaTeX）」と�
 | `eventtitle` | 会議やイベントの名称（BibLaTeX） |
 | `location` | 会議やイベントの開催地（BibLaTeX） |
 
-## 学術雑誌したい（`article`）
+## 学術雑誌の文献を記述したい（`article`）
 
 ```bibtex
 @article{引用キー,
@@ -133,9 +132,10 @@ BibLaTeX固有のフィールドは、説明の末尾に「（BibLaTeX）」と�
 ```
 
 BibTeXの`article`では、`author`、`title`、`journal`、`year`が必須です。
+BibLaTeXの`article`では、`author`、`title`、`journaltitle`、`date`が必須です。
 ほかのフィールドは任意です。
 
-## プロシーディングスしたい（`inproceedings`）
+## 会議録の論文を記述したい（`inproceedings`）
 
 ```bibtex
 @inproceedings{引用キー,
@@ -148,7 +148,7 @@ BibTeXの`article`では、`author`、`title`、`journal`、`year`が必須で�
 }
 ```
 
-## 書籍したい（`book`）
+## 書籍を記述したい（`book`）
 
 ```bibtex
 @book{引用キー,
@@ -161,6 +161,6 @@ BibTeXの`article`では、`author`、`title`、`journal`、`year`が必須で�
   volume = {巻号},
   series = {シリーズ名},
   address = {出版社の所在地},
-  doi = {DOI識別子}
+  doi = {DOI識別子},
 }
 ```
