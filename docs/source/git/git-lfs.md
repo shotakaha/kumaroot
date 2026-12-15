@@ -1,4 +1,4 @@
-# Git LFSしたい（``git-lfs``）
+# Git LFSしたい（`git lfs`）
 
 ```console
 $ brew install git-lfs
@@ -22,7 +22,7 @@ Git LFSはサイズの大きなファイルをGit管理するための仕組み�
 そこで、LFSオブジェクトとして実体は別の場所に保存し、
 Git自身はそのハッシュ値を差分管理するという方法です。
 
-GitHubやGitLabもLFSに対応しており、LFS専用のストレージがあります
+GitHubやGitLabもLFSに対応しており、LFS専用のストレージがあります。
 無料アカウントの場合、同じ名前空間全体でストレージ容量は10GBです。
 
 ```console
