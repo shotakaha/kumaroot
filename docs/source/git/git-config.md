@@ -1,10 +1,11 @@
-# リポジトリ設定したい（`git config`）
+# 設定したい（`git config`）
 
 ```console
 $ git config -h
 ```
 
-`.gitconfig`にリポジトリ設定を記述できます。
+`.gitconfig`に設定を記述できます。
+`--global`を付けるとユーザー全体（`$HOME/.gitconfig`）の設定になり、付けなければリポジトリ単位（`.git/config`）の設定になります。
 ファイルを直接編集してもよいですが、基本的なアイテムは`git config`コマンドが便利です。
 
 基本設定に関しては[サルでも分かるGit入門 - Git設定](https://backlog.com/ja/git-tutorial/reference/config/)を読むことをオススメします。
@@ -21,8 +22,8 @@ $ git config -l
 ## ユーザー設定したい（`--global`）
 
 ```console
-$ git config --global user.name "Shota Takahashi"
-$ git config --global user.email "shotakaha@gmail.com"
+$ git config --global user.name "Your Name"
+$ git config --global user.email "you@example.com"
 $ git config --global pull.rebase false
 $ git config --global core.editor hx
 $ git config --global alias.br branch
@@ -37,14 +38,14 @@ $ git config --global alias.st status
 デフォルトのマージ方法（`pull.rebase`）、
 使用するエディター（`core.editor`）などは、
 あらかじめ設定しておきましょう。
-設定は`$HOME/.gitconfig` に保存されます。
+設定は`$HOME/.gitconfig`に保存されます。
 このファイルに直接書き込んでもOKです。
 
 ## エディターを設定したい（`core.editor`）
 
 ```console
 // Emacsに設定
-$ git config --global core.editor emacslient
+$ git config --global core.editor emacsclient
 
 // VS Codeに設定
 $ git config --global core.editor "code --wait"
@@ -56,7 +57,7 @@ $ git config --global core.editor hx
 `core.editor`でコミットメッセージを編集するエディターを変更できます。
 （使っているOSによるかもしれませんが）デフォルトでは`vim`が起動します。
 
-Emacsのヘビーユーザーだったときは`emacsclinent`を使っていました。
+Emacsのヘビーユーザーだったときは`emacsclient`を使っていました。
 いまはVS Codeを使っているため`code --wait`に設定しています。
 [tig](../command/command-tig.md)を使う場合は`hx`（Helix）もいいかなと思います。
 
