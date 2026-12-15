@@ -24,20 +24,19 @@ $ git config -l
 ```console
 $ git config --global user.name "Your Name"
 $ git config --global user.email "you@example.com"
-$ git config --global pull.rebase false
-$ git config --global core.editor hx
-$ git config --global alias.br branch
-$ git config --global alias.ci commit
-$ git config --global alias.co switch
-$ git config --global alias.st status
+$ git config --global user.useConfigOnly true
+$ git config --global init.defaultBranch main
+$ git config --global push.autoSetupRemote true
+$ git config --global merge.conflictStyle zdiff3
+$ git config --global rerere.enabled true
+$ git config --global fetch.prune true
+$ git config --global core.quotepath false
 ```
 
 `--global`オプションでユーザー設定できます。
-ユーザー名（`user.name`）、
-メールアドレス（`user.email`）、
-デフォルトのマージ方法（`pull.rebase`）、
-使用するエディター（`core.editor`）などは、
-あらかじめ設定しておきましょう。
+ユーザー名（`user.name`）とメールアドレス（`user.email`）は、あらかじめ設定しておきましょう。
+`user.useConfigOnly`を`true`にすると、ユーザー名とメールアドレスが未設定のままコミットすることを防げます。
+その他の項目は、以下の「おすすめの設定」と各節で説明しています。
 設定は`$HOME/.gitconfig`に保存されます。
 このファイルに直接書き込んでもOKです。
 
@@ -106,7 +105,7 @@ $ git config --global alias.st status
 
 Git 2.23（2019年8月）に、`git checkout`コマンドが、
 `git switch`と`git restore`の2つのコマンドに分離されました。
-`switch`のエイリアスが`co`となっているのは`checkout`だったころの名残です。
+ここでは`co`を`switch`に割り当てています。
 
 :::
 
@@ -137,7 +136,25 @@ $ git config --global pull.ff only
 
 :::{note}
 
-Git2.27.0（2020年6月）以降、
+Git 2.27.0（2020年6月）以降、
 マージ方法が設定されていないと警告が表示されるようになりました。
 
 :::
+
+## おすすめの設定を理解したい
+
+上の「ユーザー設定したい」の節で設定している項目の意味です。
+（　）内は導入されたGitのバージョンです。
+
+- `init.defaultBranch`: `git init`で作成するブランチ名を`main`にします（Git 2.28以降）。
+- `push.autoSetupRemote`: 新しいブランチの初回`push`で`-u`を省略できます（Git 2.37以降）。
+- `merge.conflictStyle zdiff3`: コンフリクトマーカーに元の行も表示されるため、解消しやすくなります（Git 2.35以降）。
+- `rerere.enabled`: 解消したコンフリクトの解決方法を記録し、同じ箇所で再利用します。
+- `fetch.prune`: リモートで削除されたブランチの追跡情報を自動で削除します。
+- `core.quotepath false`: 日本語のファイル名を`"\343\202..."`のようなエスケープ表示せず、そのまま表示します。
+
+HTTPSで`push`する場合は、macOSのキーチェーンに認証情報を保存できます。
+
+```console
+$ git config --global credential.helper osxkeychain
+```
