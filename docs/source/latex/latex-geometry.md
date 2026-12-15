@@ -31,17 +31,18 @@
 `\geometry`コマンドはプリアンブルに書きます。
 LaTeXの標準マクロでレイアウトを調整するのはとても大変なので、迷わずこのパッケージを使いましょう。
 ただし、行間の設定はできないため、`\baselinestretch`を`\renewcommand`する必要があります。
+プリアンブルに書いておけば、`\begin{document}`で反映されます。
 
 :::{hint}
 
-``layout``パッケージでレイアウトを確認できます。
+`layout`パッケージでレイアウトを確認できます。
 
 ```latex
 \usepackage{layout}
 
 % ドキュメント内
 \newpage
-\layouts
+\layout
 ```
 
 :::
@@ -64,10 +65,6 @@ JISのB版は`b0j` - `b6j`を使います。
 ## スライドしたい（`papersize`）
 
 ```latex
-% 解像度: $dpi dpi
-% 1 bp = 1/72inch
-% $px = $L / 72 * $dpi * bp
-
 \geometry{
     papersize={160mm,90mm},
 }
@@ -121,7 +118,7 @@ A4用紙にA5サイズのレイアウトを表示する方法です。
 `headheight`でヘッダーの高さを設定できます。
 `headsep`と`footskip`で、ヘッダー／フッターとテキストエリアの間のアキを設定できます。
 
-## 一部だけレイアウトしたい（``\newgeometry``）
+## 一部だけレイアウトしたい（`\newgeometry`）
 
 ```latex
 \newgeometry{
@@ -130,9 +127,10 @@ A4用紙にA5サイズのレイアウトを表示する方法です。
 \restoregeometry
 ```
 
-文書の途中でレイアウトを変更する場合は``\newgeometry``を使います。
-これまでの設定は無視されるので、すべて再設定する必要があります。
-``\restoregeometry``元のレイアウトに戻せます。
+文書の途中でレイアウトを変更する場合は`\newgeometry`を使います。
+`\newgeometry`は、`\geometry`で設定した内容を引き継がず、パッケージの初期値から指定したオプションだけを適用します。
+そのため、残したい設定もすべて書き直す必要があります。
+`\restoregeometry`で元のレイアウトに戻せます。
 
 ## リファレンス
 
