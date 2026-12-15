@@ -2,7 +2,7 @@
 
 ```console
 // ログイン
-$ glab auth login
+$ glab auth login --hostname gitlab.com --web
 
 // イシューの確認
 $ glab issue list
@@ -30,13 +30,17 @@ $ glab mr view --web
 
 ```console
 $ brew install glab
+$ glab --version
+glab 1.139.0 (98e158fce)
 ```
+
+`glab`はHomebrewでインストールできます。
 
 ## ログインしたい（`glab auth`）
 
 ```console
-// ログイン
-$ glab auth login
+// ログイン（ウェブ認証）
+$ glab auth login --hostname gitlab.com --web
 
 // ログアウト
 $ glab auth logout
@@ -46,10 +50,24 @@ $ glab auth status
 ```
 
 `glab`をはじめて使う場合は、認証が必要です。
-認証には、ウェブ認証とトークン認証があります。
+認証には、次の3つの方法があります。
 
-ちょっと使いたい場合はウェブ認証、
-しっかり使いたい場合はトークン認証で設定するとよいです。
+| 方法 | フラグ | 向いている場面 |
+|---|---|---|
+| ウェブ認証（Web） | `--web` | 手元のPCで使う。**おすすめ** |
+| トークン認証（Token） | `--token` / `--stdin` | CIやスクリプトなど、非対話で使う |
+| デバイス認証（Device） | `--device` | ブラウザがない環境（SSH先など）で使う |
+
+基本はウェブ認証（`--web`）を推奨します。
+トークンを手で作る必要がなく、`glab`がトークンを自動で更新してくれます。
+認証情報はOSのキーチェーンに保存されます。
+
+:::{tip}
+
+`glab auth status`で`Token found in configuration file (plaintext)`と表示された場合は、
+`glab auth login --hostname gitlab.com --web`をもう一度実行すると、キーチェーンに移行されます。
+
+:::
 
 :::{note}
 
@@ -66,10 +84,8 @@ $ glab auth status
 ### ウェブ認証したい
 
 ```console
-$ glab auth login --hostname gitlab.com
+$ glab auth login --hostname gitlab.com --web
 - Signing into gitlab.com
-? How would you like to sign in?  # [Web | Token]
-  // Webを選択 -> ブラウザで承認
 ? What domains ...(省略)...? # [gitlab.com,gitlab.com:443,registry.gitlab.com]
   // そのまま空欄でEnter
 ? Choose default protocol: # [SSH | HTTPS | HTTP]
@@ -82,10 +98,9 @@ $ glab auth login --hostname gitlab.com
 ```
 
 ウェブ認証を設定したときのログです。
-`--hostname gitlab.com`で、GitLabホストを`gitlab.com`に指定して、`login`コマンドを実行しました。
-プロンプトが表示されたので、そのまま対話的に選択して進めました。
+`--hostname gitlab.com`で、GitLabホストを`gitlab.com`に指定して、`--web`でウェブ認証を選びました。
+`--web`を付けると認証方法のプロンプトはスキップされます。
 
-認証方法で`Web`を選択しました。
 ブラウザが起動したので、画面にしたがって承認しました。
 ドメイン選択では、そのままEnterを押しました。
 デフォルト値（`[gitlab.com,gitlab.com:443,registry.gitlab.com]`）が設定されました。
@@ -121,6 +136,8 @@ $ glab auth login --hostname gitlab.com
 ✓ Configuration saved to /Users/<username>/.config/glab-cli/config.yml
 ```
 
+CIやスクリプトなど、ブラウザで承認できない場面で使います。
+
 :::{note}
 
 トークンには`api`と`write_repository`権限を付与する必要があります。
@@ -134,6 +151,19 @@ The minimum required scopes are 'api' and 'write_repository'.
 :::
 
 トークンは、ログインプロンプトの前にGitLab上で作成しておくとスムーズです。
+
+### デバイス認証したい
+
+```console
+$ glab auth login --hostname gitlab.com --device
+```
+
+SSH先のサーバーなど、ブラウザがない環境で使います。
+GitLab 17.9以降が必要です。
+
+
+`glab`がワンタイムコードとURLを表示します。
+別の端末のブラウザでURLを開き、コードを入力して承認します。
 
 ## イシューしたい（`glab issue`）
 
