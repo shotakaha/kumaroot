@@ -239,7 +239,7 @@ $ latexmk main.tex
 
 % 参考文献の設定
 \usepackage{biblatex}
-\addbibresources{references/biblatex_format.bib}
+\addbibresource{references/biblatex_format.bib}
 
 % パッケージ設定
 \input{preamble/pages.tex}
