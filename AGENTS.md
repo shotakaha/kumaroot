@@ -175,6 +175,16 @@ Examples:
 - Use katakana for foreign words: `オススメ` not `お勧め`
 - Use hiragana for common verbs: `もっとも` not `最も`
 
+### Git Command Pages (`docs/source/git/`)
+
+- Title: `<目的>したい（`git xxx`）` with single backticks around the command, e.g. `ブランチを切り替えたい（`git switch`）`
+- Use single backticks for inline command names and option headings, e.g. `（`-h`）`, `（`--global`）`
+- Code blocks use `console` with `$` prompts
+- Write Git versions as `Git 2.23` with a space, and match the release number as published (e.g. `Git 2.27.0`)
+- Commands that were split out of `git checkout` (`switch`, `restore`) are introduced in a `:::{note}` block with the 2.23 release
+- Personal alias and config values are examples; use placeholders for names and emails (e.g. `"Your Name"`, `"you@example.com"`)
+- Refer to sibling pages with plain Markdown links (`[](./git-switch.md)`); avoid anchors on Japanese headings, which do not resolve reliably
+
 ### Content Organization - "逆引き形式"
 
 Each guide follows purpose-driven organization. The structure varies by content type:
