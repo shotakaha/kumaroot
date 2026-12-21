@@ -1,5 +1,19 @@
 # CHANGELOG.md
 
+## Unreleased
+
+### Fix
+
+- **command/command-glab.md**: PATの注意書きをトークン認証の節に整理した
+- **command/command-glab.md**: ログインの推奨方法を--webに変更し、Token・Device認証を整理した
+- **latex-bib**: clarify .bib formats and fix field and heading details
+- **latex-bibliography**: clarify thebibliography numbering and build steps
+- **latex-bibtex**: restructure to match biblatex page
+- **latex-biblatex**: focus on biblatex and fix related command typo
+- **latex-makeindex**: correct latexmk automation and custom commands
+- **latex-geometry**: correct layout command and clarify newgeometry
+- **latex-masterthesis**: correct commands, paths and directory layout
+
 ## v2026.12.1 (2026-12-15)
 
 ### Fix
