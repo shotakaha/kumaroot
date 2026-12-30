@@ -43,7 +43,7 @@ task deps:update     # Update all dependencies
 ### Pre-commit Hooks
 
 ```bash
-task pre-commit:setup       # Install pre-commit hooks
+task pre-commit:setup       # Install pre-commit hooks (pre-commit, commit-msg, pre-push)
 task pre-commit             # Run pre-commit hooks on all files
 task pre-commit:update      # Update pre-commit hooks to latest versions
 task pre-commit:uninstall   # Uninstall pre-commit hooks
@@ -77,7 +77,7 @@ This project uses a **calendar-based semantic versioning** scheme (YYYY.MM.PATCH
 ### Pushing Commits and Tags
 
 ```bash
-task push          # git push origin HEAD --follow-tags
+task push          # git push origin HEAD
 task push:tags      # git push origin HEAD --tags
 task push:main      # Same as push, but aborts unless the current branch is main
 ```
@@ -92,11 +92,14 @@ whose body links to `CHANGELOG.md`. For the full bump-and-release sequence see
 task code           # Open VS Code at the project root
 task zed            # Open Zed at the project root
 task status         # Show Git status
-task log            # Show the latest 20 commits
+task log            # Show commit history (all branches)
 task examples:export  # Export marimo apps in marimo/ to HTML (docs/source/_static/marimo/)
 ```
 
 `task examples:export` is the export step described in [Sample Code Management](#sample-code-management).
+
+The shared tasks from `templates/Taskfile.yml` also define `docs:release` and `push:release`
+(GitLab release notes). This project is on GitHub and does not use them.
 
 ## Documentation Structure
 

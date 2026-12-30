@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# Git. Included by templates/Taskfile.yml.
+
+version: '3'
+
+tasks:
+  status:
+    desc: Show git status
+    cmds:
+      - git status --short --branch
+    silent: true
+
+  log:
+    desc: Show commit history
+    cmds:
+      - git log --oneline --graph --decorate --all
+    silent: true
+
+  log:last-tag:
+    desc: Show commits since the last tag
+    vars:
+      LAST_TAG:
+        sh: git describe --tags --abbrev=0
+    preconditions:
+      - sh: 'git describe --tags --abbrev=0 2>/dev/null'
+        msg: "No tags found"
+    cmds:
+      - git log {{.LAST_TAG}}..HEAD --oneline --graph --decorate
+    silent: true
+
+  diff:
+    desc: Show unstaged changes
+    cmds:
+      - git diff
+    silent: true
+
+  diff:staged:
+    desc: Show staged changes
+    cmds:
+      - git diff --staged
+    silent: true
+
+  diff:last-tag:
+    desc: Show all changes since the last tag
+    vars:
+      LAST_TAG:
+        sh: git describe --tags --abbrev=0
+    preconditions:
+      - sh: 'git describe --tags --abbrev=0 2>/dev/null'
+        msg: "No tags found"
+    cmds:
+      - git diff {{.LAST_TAG}}..HEAD
+    silent: true
+
+  push:
+    desc: Push commits to remote
+    cmds:
+      - git push origin HEAD
+
+  push:tags:
+    desc: Push commits and tags to remote
+    cmds:
+      - git push origin HEAD --tags

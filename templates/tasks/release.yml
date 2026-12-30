@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# Version management and release. Included by templates/Taskfile.yml.
+
+version: '3'
+
+tasks:
+  # Release procedure:
+  # 0. task bump:check
+  # 1. task bump:auto (or bump:patch / bump:minor / bump:major)
+  # 2. task docs:release -- X.Y.Z (write the notes and list them in docs/releases/index.md, then commit)
+  # 3. task push:tags
+  # 4. task push:release -- X.Y.Z
+  push:release:
+    desc: 'Create a GitLab release with release notes (usage: task push:release -- X.Y.Z)'
+    requires:
+      vars: [CLI_ARGS]
+    vars:
+      VERSION: "{{.CLI_ARGS}}"
+      SOURCE: "docs/releases/{{.RELEASE_PREFIX}}{{.CLI_ARGS}}.md"
+    preconditions:
+      - sh: '[ -n "{{.CLI_ARGS}}" ]'
+        msg: "Version required. Usage: task push:release -- X.Y.Z"
+      - sh: 'test -f {{.SOURCE}}'
+        msg: "Release note not found: {{.SOURCE}}"
+    cmds:
+      - glab release create {{.VERSION}} --name "{{.RELEASE_PREFIX}}{{.VERSION}}" --notes-file {{.SOURCE}}
+
+  version:
+    desc: Show current version
+    cmds:
+      - git tag --list | sort -V | tail -n 1
+    silent: true
+
+  bump:check:
+    desc: Preview next version bump
+    cmds:
+      - uv run cz bump --check-consistency --changelog --dry-run
+
+  bump:auto:
+    desc: Bump version (auto-detect from commits)
+    cmds:
+      - uv run cz bump --check-consistency --changelog
+
+  bump:patch:
+    desc: Bump patch version
+    cmds:
+      - uv run cz bump --check-consistency --changelog --increment patch
+
+  bump:minor:
+    desc: Bump minor version
+    cmds:
+      - uv run cz bump --check-consistency --changelog --increment minor
+
+  bump:major:
+    desc: Bump major version
+    cmds:
+      - uv run cz bump --check-consistency --changelog --increment major

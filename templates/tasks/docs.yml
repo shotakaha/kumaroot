@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# Documentation (Zensical). Included by templates/Taskfile.yml.
+
+version: '3'
+
+tasks:
+  docs:serve:
+    desc: Serve documentation locally (http://localhost:8000)
+    cmds:
+      - uv run zensical serve --open
+
+  docs:build:
+    desc: Build documentation
+    cmds:
+      - uv run zensical build
+
+  docs:release:
+    desc: 'Scaffold a release note from template (usage: task docs:release -- X.Y.Z)'
+    requires:
+      vars: [CLI_ARGS]
+    vars:
+      VERSION: "{{.CLI_ARGS}}"
+      SOURCE: "templates/release.md"
+      TARGET: "docs/releases/{{.RELEASE_PREFIX}}{{.CLI_ARGS}}.md"
+    preconditions:
+      - sh: '[ -n "{{.CLI_ARGS}}" ]'
+        msg: "Version required. Usage: task docs:release -- X.Y.Z"
+      - sh: '[ ! -f "{{.TARGET}}" ]'
+        msg: "Release note already exists: {{.TARGET}}"
+    cmds:
+      - cp "{{.SOURCE}}" "{{.TARGET}}"
+      - echo "Created {{.TARGET}}. Please edit the file to add release notes."
