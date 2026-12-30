@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# Editor. Included by templates/Taskfile.yml.
+
+version: '3'
+
+tasks:
+  code:
+    desc: Open project in VS Code
+    preconditions:
+      - sh: 'command -v code'
+        msg: "code command not found. Run 'Shell Command: brew install visual-studio-code' to install VS Code."
+    cmds:
+      - code .
+
+  zed:
+    desc: Open project in Zed Editor
+    preconditions:
+      - sh: 'command -v zed'
+        msg: "zed command not found. Run 'Shell command: brew install zed' to install Zed Editor."
+    cmds:
+      - zed .

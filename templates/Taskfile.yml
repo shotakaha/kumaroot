@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# https://taskfile.dev
+
+version: '3'
+
+vars:
+  # Set these in the `vars:` of the root Taskfile.yml's include, not here.
+  PROJECT_NAME: '{{.PROJECT_NAME | default "[Project Name]"}}'
+  # Prefix for release note filenames and GitLab release names (e.g. "v" -> vX.Y.Z).
+  # Git tags are never prefixed.
+  RELEASE_PREFIX: '{{.RELEASE_PREFIX | default ""}}'
+
+# Baseline tasks. Tool-specific extras (tasks/npm.yml, hugo.yml, quarto.yml) are
+# not included here: a project includes them from its root Taskfile.yml.
+# `dir: ..` makes the tasks run in the project root, not in templates/.
+includes:
+  editor:
+    taskfile: ./tasks/editor.yml
+    dir: '..'
+    flatten: true
+  env:
+    taskfile: ./tasks/env.yml
+    dir: '..'
+    flatten: true
+  deps:
+    taskfile: ./tasks/deps.yml
+    dir: '..'
+    flatten: true
+  git:
+    taskfile: ./tasks/git.yml
+    dir: '..'
+    flatten: true
+  pre-commit:
+    taskfile: ./tasks/pre-commit.yml
+    dir: '..'
+    flatten: true
+  release:
+    taskfile: ./tasks/release.yml
+    dir: '..'
+    flatten: true
+  docs:
+    taskfile: ./tasks/docs.yml
+    dir: '..'
+    flatten: true
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - echo "Available tasks for {{.PROJECT_NAME}}:"
+      - task --list
+    silent: true

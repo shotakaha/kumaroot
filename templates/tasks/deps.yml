@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# Dependency management (uv). Included by templates/Taskfile.yml.
+
+version: '3'
+
+tasks:
+  deps:setup:
+    desc: Install all dependencies (all extras + all groups)
+    cmds:
+      - uv sync --all-extras --all-groups
+
+  deps:setup:extras:
+    desc: Install core + all extras
+    cmds:
+      - uv sync --all-extras
+
+  deps:setup:groups:
+    desc: Install core + all dependency groups
+    cmds:
+      - uv sync --all-groups
+
+  deps:outdated:
+    desc: List outdated direct dependencies
+    cmds:
+      - uv tree --outdated --all-groups --depth 1
+
+  deps:update:
+    desc: Update all dependencies
+    cmds:
+      - uv sync --upgrade --all-extras --all-groups
+
+  deps:audit:
+    desc: Audit dependencies for security vulnerabilities
+    cmds:
+      - uv audit --preview-features audit-command

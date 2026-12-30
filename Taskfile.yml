@@ -1,52 +1,26 @@
 # https://taskfile.dev
 
+# Entry point. Shared tasks are defined in templates/Taskfile.yml and
+# templates/tasks/, which come from doks: keep those files unedited and put project settings and tasks here.
+#
+# `flatten: true` keeps task names unprefixed. A task defined here with the same
+# name as a shared one is an error, not an override.
+
 version: '3'
 
+includes:
+  shared:
+    taskfile: ./templates/Taskfile.yml
+    flatten: true
+    # This project builds docs with Sphinx, so the shared Zensical docs:serve and
+    # docs:build are replaced by the Sphinx versions defined below.
+    excludes: [docs:serve, docs:build]
+    vars:
+      PROJECT_NAME: "KumaROOT"
+
 tasks:
-  default:
-    desc: List available tasks
-    cmds:
-      - echo "Available tasks:"
-      - task --list
-    silent: true
-
-  code:
-    desc: Start VS Code
-    cmds:
-      - code .
-
-  zed:
-    desc: Start Zed Editor
-    cmds:
-      - zed .
-
   # ============================================================================
-  # Pre-commit Hooks
-  # ============================================================================
-
-  pre-commit:
-    desc: Run pre-commit hooks on all files
-    cmds:
-      - uv run pre-commit run --all-files
-      - git status
-
-  pre-commit:setup:
-    desc: Install pre-commit hooks
-    cmds:
-      - uv run pre-commit install
-
-  pre-commit:update:
-    desc: Update pre-commit hooks to latest versions
-    cmds:
-      - uv run pre-commit autoupdate
-
-  pre-commit:uninstall:
-    desc: Uninstall pre-commit hooks
-    cmds:
-      - uv run pre-commit uninstall
-
-  # ============================================================================
-  # Documentation tasks
+  # Documentation tasks (Sphinx)
   # ============================================================================
 
   docs:serve:
@@ -90,59 +64,8 @@ tasks:
         done
 
   # ============================================================================
-  # Dependency management tasks - Update and check dependencies
+  # Version aliases (calendar-based versioning)
   # ============================================================================
-
-  deps:setup:
-    desc: Install dependencies
-    cmds:
-      - uv sync --all-groups
-
-  deps:outdated:
-    desc: List outdated dependencies
-    cmds:
-      - uv tree --outdated --all-groups --depth 1
-
-  deps:update:
-    desc: Update dependencies
-    cmds:
-      - uv sync --upgrade --all-groups
-
-  deps:audit:
-    desc: Check for security vulnerabilities in dependencies
-    cmds:
-      - uv audit --preview-features audit-command
-
-  # ============================================================================
-  # Version management tasks - Manage versions with commitizen
-  # ============================================================================
-
-  version:
-    desc: Show current version
-    cmds:
-      - git tag -l | sort -V | tail -n 1
-    silent: true
-
-  bump:check:
-    desc: Preview next version bump (dry-run)
-    cmds:
-      - echo "Preview of next version bump"
-      - uv run cz bump --check-consistency --changelog --dry-run
-
-  bump:patch:
-    desc: Bump patch version. Use this daily.
-    cmds:
-      - uv run cz bump --check-consistency --changelog --increment patch
-
-  bump:minor:
-    desc: Bump minor version. Use once when the month changed.
-    cmds:
-      - uv run cz bump --check-consistency --changelog --increment minor
-
-  bump:major:
-    desc: Bump major version. Use once when the year changed.
-    cmds:
-      - uv run cz bump --check-consistency --changelog --increment major
 
   bump:month:
     desc: Bump month version. Alias for bump:minor.
@@ -155,29 +78,8 @@ tasks:
       - task bump:major
 
   # ============================================================================
-  # Git management tasks - Manage Git
+  # Git management tasks
   # ============================================================================
-
-  status:
-    desc: Show git status
-    cmds:
-      - git status --short --branch
-    silent: true
-
-  log:
-    desc: Show commit history (last 20 commits)
-    cmds:
-      - git log --oneline --graph --decorate -n 20
-
-  push:
-    desc: Push commits and tags to remote
-    cmds:
-      - git push origin HEAD --follow-tags
-
-  push:tags:
-    desc: Push commits and tags to remote
-    cmds:
-      - git push origin HEAD --tags
 
   push:main:
     desc: Push commits and tags to remote (main branch only)
