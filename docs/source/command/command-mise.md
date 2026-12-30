@@ -31,8 +31,7 @@ Homebrewでインストールしたパッケージ／ランタイムを上書き
 $ brew install mise
 
 $ mise --version
-2026.8.11 macos-x64 (2026-08-23)    # Intelの場合
-2026.8.11 macos-arm64 (2026-08-23)  # Apple Siliconの場合
+2026.12.21 macos-arm64 (2026-12-28)  # Apple Siliconの場合
 ```
 
 `mise`はHomebrewでインストールできます。
@@ -48,9 +47,7 @@ $ mise --version
 
 ```console
 $ mise config ls
-PATH                         Tools
-~/.config/mise/config.toml   node
-./mise.toml                  python
+~/.config/mise/config.toml  go, uv
 ```
 
 `mise.toml`で、`mise`の設定を管理できます。
@@ -136,9 +133,22 @@ To install and activate, run:
 
 ```console
 $ mise ls
-Tool      Version   Config Source                 Requested
-node      23.0.0    ~/.config/mise/config.toml    latest
-python    3.11.10
+aqua:gohugoio/hugo          0.165.0
+aqua:quarto-dev/quarto-cli  1.10.19
+go                          1.27.4   ~/.config/mise/config.toml  1.27.4
+hugo                        0.165.0
+node                        20.20.2
+node                        22.23.2
+node                        24.22.1
+node                        26.13.0
+python                      3.11.16
+python                      3.12.14
+python                      3.14.7
+python                      3.14.10
+task                        3.54.0
+uv                          0.12.5
+uv                          0.13.5
+uv                          0.13.12  ~/.config/mise/config.toml  0.13.12
 ```
 
 `mise ls`（`ls` / `list`）コマンドで、インストール済みのランタイムを一覧できます。
@@ -213,20 +223,20 @@ $ mise prune
 
 ```console
 $ mise registry uv
-aqua:astral-sh/uv asdf:asdf-community/asdf-uv pipx:uv
+aqua:astral-sh/uv pypi:uv
 
 $ mise registry node
 core:node
 
 $ mise registry poetry
-vfox:mise-plugins/vfox-poetry pipx:poetry
+vfox:jdx/vfox-poetry pypi:poetry
 ```
 
 `registry`コマンドで、ツール名がどのバックエンド経由でインストールされるかを確認できます。
 複数のバックエンドが表示される場合、先頭が優先的に使われます。
 
 - `core:` — mise本体に組み込み（プラグイン不要）
-- `aqua:` / `npm:` / `cargo:` / `pipx:`など — 各パッケージレジストリ経由（プラグイン不要）
+- `aqua:` / `npm:` / `cargo:` / `pypi:`など — 各パッケージレジストリ経由（プラグイン不要）
 - `asdf:` / `vfox:` — プラグイン（Gitリポジトリ）経由
 
 `asdf:`や`vfox:`だけが表示されるツールは、`mise use`や`mise install`の際にプラグインが自動でインストールされます。
@@ -265,8 +275,8 @@ $ mise plugins ls-remote
 `plugins ls-remote`（`plugins list-remote` / `plugins list-all`）コマンドで、利用できるプラグイン名を一覧できます。
 
 ```console
-$ mise plugins ls-remote | rg uv
-uv
+$ mise plugins ls-remote | rg poetry
+poetry
 ```
 
 たくさんのプラグインが表示されるため、`rg`や`grep`で絞り込むとよいです。
@@ -294,10 +304,10 @@ mise plugin:poetry    ✓ https://github.com/mise-plugins/vfox-poetry.git#3dec0d
 
 ```console
 $ mise plugins ls
-poetry
+hugo
 
 $ mise plugins ls --urls
-poetry  https://github.com/mise-plugins/vfox-poetry.git  HEAD 3dec0d6
+hugo  https://github.com/NeoHsu/asdf-hugo.git  HEAD 5bc36c8
 ```
 
 `plugins ls`（`plugins list`）コマンドで、インストール済みのプラグインを確認できます。
