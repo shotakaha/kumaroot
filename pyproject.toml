@@ -7,7 +7,7 @@ license = "MIT"
 authors = [
     {name = "Shota Takahashi (KMI)", email = "shotakaha@kmi.nagoya-u.ac.jp"}
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = [
     "sphinx>=9.1.0",
     "myst-parser>=5.1.0",
