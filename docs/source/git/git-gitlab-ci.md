@@ -229,6 +229,32 @@ GitLab Pagesは`public`ディレクトリの内容を公開するため、そこ
 新しいGitLabでは、[pages](https://docs.gitlab.com/ci/yaml/#pages)キーワードを使う書き方が現在の方法です。
 既存の設定がこの書き方なら、動作には問題ありません。
 
+## 自動テストしたい（`test`）
+
+```yaml
+# Run the unit tests on every supported Python version
+test:
+  stage: test
+  needs: []
+  parallel:
+    matrix:
+      - UV_PYTHON: ["3.11", "3.12", "3.13", "3.14"]
+  script:
+    - uv sync --frozen --no-default-groups --group dev
+    - uv run --frozen pytest --cov
+  coverage: '/TOTAL.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/
+```
+
+マージしたり、タグをつけたりしたときに、自動でテストを走らせる設定です。
+`parallel:matrix`を使って、複数のPythonバージョンでテストを並列実行できます。
+`UV_PYTHON`は、uvが使うPythonのバージョンを指定する環境変数です。
+`coverage`には、`pytest --cov`の出力からカバレッジの割合を取り出す正規表現を書きます。
+`pytest --cov`を使うには、`dev`グループに`pytest-cov`を入れてください。
+
 ## リファレンス
 
 - [CI/CD YAML構文リファレンス（英語）](https://docs.gitlab.com/ci/yaml/)
