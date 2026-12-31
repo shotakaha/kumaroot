@@ -1,9 +1,12 @@
 # CHANGELOG.md
 
-## Unreleased
+## v2027.1.1 (2027-01-01)
 
 ### Fix
 
+- **git/git-gitlab-ci.md**: 自動テストの節を追記した
+- **command/command-mise.md**: update read-only command outputs to current versions
+- **preface/env**: update command outputs to current versions
 - **command/command-glab.md**: PATの注意書きをトークン認証の節に整理した
 - **command/command-glab.md**: ログインの推奨方法を--webに変更し、Token・Device認証を整理した
 - **latex-bib**: clarify .bib formats and fix field and heading details

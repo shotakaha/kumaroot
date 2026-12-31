@@ -1,6 +1,6 @@
 [project]
 name = "kumaroot"
-version = "2026.12.1"
+version = "2027.1.1"
 description = "KumaROOT - Documentation project"
 readme = "README.md"
 license = "MIT"
