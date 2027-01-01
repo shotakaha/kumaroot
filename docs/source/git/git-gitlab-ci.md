@@ -377,7 +377,7 @@ publish-testpypi:
     name: testpypi
     url: https://test.pypi.org/project/<your-package-name>/
   rules:
-    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\
+    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/
 
 # PyPI: manual publishing after successful TestPyPI publishing
 publish-pypi:
@@ -398,7 +398,7 @@ publish-pypi:
     name: pypi
     url: https://pypi.org/project/<your-package-name>/
   rules:
-    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\
+    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/
       when: manual
 ```
 
