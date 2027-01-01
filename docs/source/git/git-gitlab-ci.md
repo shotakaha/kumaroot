@@ -61,13 +61,15 @@ test:
   stage: test
 ```
 
-`stages`で、パイプラインの実行順を指定できます。
+`stages`キーワードで、パイプラインの実行順を指定できます。
 デフォルトは`.pre` → `build` → `test` → `deploy` → `.post`の順に処理されます。
 `.pre`と`.post`は特別なステージなので、ユーザーは直接使わなくてOKです。
-`stage`で、ジョブがどのステージに属するかを指定します。
+
+`stage`キーで、ジョブがどのステージに属するかを指定できます。
 `stage`がないジョブは`test`ステージに入ります。
 
-`stages`は必須ではありませんが、パイプラインの構造を明示的にするために設定することをオススメします。
+`stages`および`stage`の設定は省略可能で必須ではありません。
+しかし、パイプラインの構造を明示的にするために設定することをオススメします。
 
 ## 環境変数を設定したい（`variables`）
 
@@ -101,6 +103,7 @@ variables:
 ```yaml
 default:
   image: python:3.13
+  interruptible: true
   before_script:
     - python -m venv venv
     - source venv/bin/activate
@@ -134,7 +137,7 @@ It is recommended to use a virtual environment instead: https://pip.pypa.io/warn
 
 :::
 
-## キャッシュを使いたい（`cache`）
+## キャッシュを設定したい（`cache`）
 
 ```yaml
 default:
@@ -146,13 +149,13 @@ default:
 ```
 
 [cache](https://docs.gitlab.com/ci/yaml/#cache)キーワードで、ジョブ間で共有するファイルを定義できます。
+`default`キーワードの中に置くと、すべてのジョブでキャッシュを共有できます。
+デフォルトは「キャッシュなし」です。
+
 `paths`フィールドで、キャッシュするパスを指定します。
 `paths`がないと、何もキャッシュされません。
 `key`フィールドで、キャッシュのIDを指定します。
-上の例では、ブランチ名をもとにしたIDを使っています。
-
-依存関係のファイル（例：Pythonなら`requirements.txt`や`uv.lock`）が変わったときに、キャッシュを作り直したい場合は、`key:files`を使います。
-`key:files`には、ファイルのパスを最大10個まで指定できます。
+上の例では、ブランチ名をもとにしたID（`CI_COMMIT_REF_SLUG`）を使っています。
 
 ```yaml
 default:
@@ -160,9 +163,18 @@ default:
     key:
       files:
         - requirements.txt
+        - uv.lock
+        - .pre-commit-config.yaml
     paths:
       - .cache/pip
+      - .cache/uv
+      - .cache/pre-commit
 ```
+
+`key.files`フィールドは、指定したファイルの内容に基づいてキャッシュキーを生成します。
+依存関係の設定（Pythonなら`requirements.txt`や`uv.lock`など）を変更したときに、キャッシュを作り直すことができます。
+`key:files`には、ファイルのパスを最大10個まで指定できます。
+
 
 :::{note}
 
