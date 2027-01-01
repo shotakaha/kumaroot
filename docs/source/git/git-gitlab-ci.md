@@ -235,18 +235,58 @@ workflow:
 
 上記のサンプルでは、同じブランチに対して、複数のパイプラインが作成されないようにしています。
 
-## ジョブの実行条件を設定したい（`rules`）
+## ジョブの実行条件を設定したい（`rules` / `if` / `when`）
 
 ```yaml
 test:
   script:
     - テストを実行
   rules:
-    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
+    - if: '$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH'
 ```
 
 `rules`キーワードで、ジョブの実行条件を定義できます。
+条件式は`if`と`when`で書きます。
 ルールは上から順番に評価され、どれにも一致しなければパイプラインは実行されません。
+
+```yaml
+rules:
+  # Runs when commited to "main" branch
+  - if: '$CI_COMMIT_BRANCH == "main"'
+```
+
+条件式は比較演算子（`==`、`!=`、`=~`など）を使って定義します。
+上記の条件式は、コミットされたブランチ名（`CI_COMMIT_BRANCH`）が`main`と**一致する**場合にジョブを実行します。
+
+```yaml
+rules:
+  # Runs when commited to default branch.
+  # The "default branch" name differs by project.
+  - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+```
+
+条件式は環境変数を使って定義できます。
+プロジェクトによって、デフォルトブランチ名は異なります。
+`main`や`master`などのブランチ名を直接指定するのではなく、`CI_DEFAULT_BRANCH`を使うと、プロジェクトに合わせて自動で判定できます。
+
+```yaml
+rules:
+  - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/  
+```
+
+`=~`演算子で、正規表現を使った条件式を定義できます。
+
+
+```yaml
+rules:
+  - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/  
+    when: manual
+```
+
+`when`で、ジョブの実行タイミングを指定できます。
+デフォルトは`on_success`で、前のジョブが成功したときに続けて実行されます。
+`manual`を指定すると、GitLabのWeb UIで手動でジョブを実行できます。
+人間の判断が必要なジョブに使うとよいです。
 
 上のサンプルでは、コミットされたブランチ名（`CI_COMMIT_BRANCH`）がデフォルトブランチ名（`CI_DEFAULT_BRANCH`）と**一致しない**場合、つまり、作業ブランチにコミットしたときにテスト（`test`ジョブ）を実行するように設定しています。
 
