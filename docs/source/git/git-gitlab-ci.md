@@ -213,7 +213,7 @@ default:
 `interruptible`キーワードで、同じブランチへの新しいプッシュがあったときに、古いジョブを止めるかどうかを指定できます。
 パイプラインの使用量を節約するために、共通設定で`true`にすることをオススメします。
 
-## 実行条件を設定したい（`workflow` / `rules`）
+## パイプラインの作成条件を設定したい（`workflow`）
 
 ```yaml
 # Avoide duplicate branch/MR pipelines.
@@ -230,9 +230,12 @@ workflow:
     # - if: $CI_COMMIT_TAG
 ```
 
-`rules`キーワードで、ジョブの実行条件を定義できます。
-`workflow.rules`に置くと、パイプライン全体の実行条件を定義できます。
-ルールは上から順番に評価され、どれにも一致しなければパイプラインは実行されません。
+`workflow`キーワードで、パイプラインの作成条件を定義できます。
+`rules`の条件式は、後述するジョブの実行条件と同じ書き方です。
+
+上記のサンプルでは、同じブランチに対して、複数のパイプラインが作成されないようにしています。
+
+## ジョブの実行条件を設定したい（`rules`）
 
 ```yaml
 test:
@@ -242,7 +245,9 @@ test:
     - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
 ```
 
-ジョブごとに`rules`の定義を変更できます。
+`rules`キーワードで、ジョブの実行条件を定義できます。
+ルールは上から順番に評価され、どれにも一致しなければパイプラインは実行されません。
+
 上のサンプルでは、コミットされたブランチ名（`CI_COMMIT_BRANCH`）がデフォルトブランチ名（`CI_DEFAULT_BRANCH`）と**一致しない**場合、つまり、作業ブランチにコミットしたときにテスト（`test`ジョブ）を実行するように設定しています。
 
 `$CI_COMMIT_BRANCH`は、ブランチのパイプラインでだけ使える変数です。
@@ -328,6 +333,21 @@ test:
 `UV_PYTHON`は、uvが使うPythonのバージョンを指定する環境変数です。
 `coverage`には、`pytest --cov`の出力からカバレッジの割合を取り出す正規表現を書きます。
 `pytest --cov`を使うには、`dev`グループに`pytest-cov`を入れてください。
+
+## 自動でパッケージ公開したい
+
+```yaml
+build-package:
+  stage: build
+  needs: []
+  script:
+    - uv build  
+    - ls -la dist/
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+```
 
 ## リファレンス
 
