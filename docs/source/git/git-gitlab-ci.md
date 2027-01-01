@@ -138,6 +138,25 @@ It is recommended to use a virtual environment instead: https://pip.pypa.io/warn
 
 :::
 
+## イメージを設定したい（`image`）
+
+```yaml
+default:
+    image: python:3.13
+```
+
+`image`キーワードで、ジョブを実行するDockerイメージを指定できます。
+`default`で、すべてのジョブに共通するイメージを設定できます。
+また、ジョブごとに個別のイメージを設定できます。
+
+```yaml
+default:
+  image: ghcr.io/astral-sh/uv:python3.14-trixie-slim
+```
+
+`uv`が同梱された公式イメージ（by Astral）もあります。
+初期設定（`before_script`）が不要なので、`uv`を使うプロジェクトでは、こちらのイメージを使うと便利です。
+
 ## キャッシュを設定したい（`cache`）
 
 ```yaml
