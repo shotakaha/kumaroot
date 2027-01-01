@@ -2,52 +2,178 @@
 
 ```yaml
 stages:
+  - build
   - test
   - deploy
 
 variables:
-  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  # Store the uv cache in the project directory.
+  # GitLab saves only paths inside the project.
+  UV_CACHE_DIR: $CI_PROJECT_DIR/.cache/uv
 
 default:
-  image: python:3.13
+  # Run jobs in a uv image. The template uses Python 3.14.
+  # Jobs use the Python in .python-version. Keep the two versions the same.
+  image: ghcr.io/astral-sh/uv:python3.14-trixie-slim
+  # A newer pipeline can cancel a running job.
+  # Set `interruptible: false` for a job that must finish.
+  interruptible: true
+  # Key the cache on uv.lock.
+  # A job that does not need the cache sets `cache: []`.
   cache:
-    key: $CI_COMMIT_REF_SLUG
+    key:
+      files:
+        - uv.lock
     paths:
-      - .cache/pip
-  before_script:
-    - python -m venv venv
-    - source venv/bin/activate
-    - pip install -U pip
+      - .cache/uv/
 
-test:
-  stage: test
-  script:
-    - pip install -r requirements.txt
-    - pytest
+# Start a pipeline only for merge requests, the default branch, and version tags (X.Y.Z, no prefix).
+# A push to a branch without a merge request does not start a pipeline.
+workflow:
   rules:
-    - if: '$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH'
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
 
-pages:
-  stage: deploy
+# Documentation jobs
+
+# Build the documentation site with Zensical. Keep the output in public/.
+# Run for merge requests and the default branch, so a broken build fails before merge.
+build-docs:
+  stage: build
   script:
-    - make dirhtml
-    - mv _build/dirhtml/ public/
+    - uv run --frozen --no-default-groups --group docs zensical build
+    - mv site public
   artifacts:
     paths:
       - public
-    expire_in: "30 days"
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# Publish the public/ directory from build-docs to GitLab Pages. Run on the default branch only.
+# To turn off Pages, replace the rules with `- when: never`.
+deploy-docs:
+  stage: deploy
+  needs:
+    - build-docs
+  # Do not let a newer pipeline cancel a deployment in progress.
+  interruptible: false
+  # Do not use the uv cache. The job only publishes the artifact.
+  cache: []
+  script:
+    - echo "Publishing public/ to GitLab Pages"
+  pages: true
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# Package jobs
+
+# Build the sdist and wheel that the publish jobs upload. Run for merge requests and version tags.
+# Delete this job and the publish jobs in a repository that does not publish to PyPI.
+build-packages:
+  stage: build
+  needs: []
+  script:
+    - uv build
+    - ls -la dist/
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
+
+# Run the tests. The matrix lists the Python versions to test; the template uses only 3.14.
+# Set the versions and the test command for each project. Keep them within requires-python.
+# UV_PYTHON overrides .python-version for each matrix job.
+# The coverage value is read from the TOTAL row of the pytest-cov report,
+# so the project must run pytest with --cov (pytest-cov in its dev group).
+# Delete this job in a repository without tests.
+test-python:
+  stage: test
+  needs: []
+  parallel:
+    matrix:
+      - PYTHON: ["3.14"]
+  variables:
+    UV_PYTHON: $PYTHON
+  script:
+    - uv sync --frozen --no-default-groups --group dev
+    - uv run --frozen pytest
+  coverage: '/TOTAL.*\s+(\d+%)/'
+  # Run on merge requests, which must pass before merge, and on version tags, which publish.
+  # Skip the default branch, because the merged code already passed in its merge request.
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
+
+# Publish to TestPyPI on version tags. Authenticate with Trusted Publishing (OIDC). No API token is stored.
+# The TestPyPI trusted publisher must match this project's namespace, project name,
+# workflow file (.gitlab-ci.yml), and environment (testpypi).
+# Change the project name in the environment URL below for each project.
+deploy-testpypi:
+  stage: deploy
+  needs:
+    - build-packages
+    # Optional, so that the job still runs when test-python is deleted.
+    - job: test-python
+      optional: true
+  interruptible: false
+  # Do not use the uv cache. The job uploads only the downloaded artifacts.
+  cache: []
+  # uv reads the ID token from the variable named after the index: TESTPYPI_ID_TOKEN.
+  id_tokens:
+    TESTPYPI_ID_TOKEN:
+      aud: testpypi
+  script:
+    - ls -la dist/
+    # --check-url skips files that are already uploaded. You can rerun the job safely.
+    - >
+      uv publish --trusted-publishing always
+      --publish-url https://test.pypi.org/legacy/
+      --check-url https://test.pypi.org/simple/
+      dist/*
+  environment:
+    name: testpypi
+    url: https://test.pypi.org/project/PROJECT_NAME/
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
+
+# Publish to PyPI manually on version tags, after deploy-testpypi succeeds.
+# Authenticate with Trusted Publishing (OIDC). No API token is stored.
+# The PyPI trusted publisher must match this project's namespace, project name,
+# workflow file (.gitlab-ci.yml), and environment (pypi).
+# Publishing cannot be undone. Run this job by hand only after TestPyPI succeeds.
+deploy-pypi:
+  stage: deploy
+  needs:
+    - build-packages
+    # Optional, so that the job still runs when deploy-testpypi is deleted.
+    - job: deploy-testpypi
+      optional: true
+  interruptible: false
+  cache: []
+  id_tokens:
+    PYPI_ID_TOKEN:
+      aud: pypi
+  script:
+    - ls -la dist/
+    - uv publish --trusted-publishing always dist/*
+  environment:
+    name: pypi
+    url: https://pypi.org/project/PROJECT_NAME/
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^\d+\.\d+\.\d+$/
+      when: manual
 ```
 
-このサンプルは、Pythonのプロジェクトで、テストとSphinxのドキュメント公開を行う構成です。
-`test`ジョブは作業ブランチにコミットしたときだけ実行されます。
-`pages`ジョブは、デフォルトブランチに反映されたときだけ、Sphinxで作ったドキュメントをGitLab Pagesに公開します。
+GitLab CIの設定は、`.gitlab-ci.yml`で設定します。
+上記サンプルは、`uv`を使ったPythonプロジェクトで使っている設定例です。
 テストのコマンドやドキュメントのビルドコマンドは、プロジェクトに合わせて変えてください。
-
-GitLab CIの設定は、`.gitlab-ci.yml`というファイルに書きます。
-詳しい書き方は、公式ドキュメントの[CI/CD YAML構文リファレンス](https://docs.gitlab.com/ci/yaml/)を参照してください。
-日本語の版もありますが、英語版が正式な内容です（[日本語版](https://docs.gitlab.com/ja-jp/ci/yaml/)）。
+詳しい構文は、公式ドキュメントの[CI/CD YAML構文リファレンス](https://docs.gitlab.com/ci/yaml/)
+もしくは[日本語版](https://docs.gitlab.com/ja-jp/ci/yaml/)を参照してください。
 
 ## 実行順序を設定したい（`stages` / `stage`）
 
@@ -57,15 +183,25 @@ stages:
   - test
   - deploy
 
-test:
-  stage: test
+build-packages:
+  stage: build  
+
+test-python:
+  stage: test  
+
+deploy-testpypi:
+  stage: deploy  
+
+deploy-pypi:
+  stage: deploy
 ```
 
 `stages`キーワードで、パイプラインの実行順を指定できます。
 デフォルトは`.pre` → `build` → `test` → `deploy` → `.post`の順に処理されます。
 `.pre`と`.post`は特別なステージなので、ユーザーは直接使わなくてOKです。
 
-`stage`キーで、ジョブがどのステージに属するかを指定できます。
+`stage`キーで、ジョブごとにステージを指定できます。
+1つのステージに複数のジョブを割り当てることができます。
 `stage`がないジョブは`test`ステージに入ります。
 
 `stages`および`stage`の設定は省略可能で必須ではありません。
@@ -75,39 +211,28 @@ test:
 
 ```yaml
 variables:
-  BASE_URL: "$CI_PAGES_URL"
-  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  UV_CACHE_DIR: "$CI_PROJECT_DIR/.cache/uv"  
 ```
 
 [variables](https://docs.gitlab.com/ci/yaml/#variables)キーワードで、パイプラインで使う環境変数（CI/CD変数）を定義できます。
+環境変数の名前は使用するツールの仕様に合わせてください。
+`CI_PROJECT_DIR`のようにGitLab CIが提供する環境変数もあります。
+
 パイプライン全体で定義した場合は、すべてのジョブで使われます。
 ジョブで同じ変数名を定義した場合は、ジョブの設定値が優先されます。
-
-環境変数の名前は使用するツールの仕様に合わせてください。
-`CI_PROJECT_DIR`はジョブを実行する作業ディレクトリのパスです。
-
-`PIP_CACHE_DIR`は、pipがダウンロードしたパッケージを保存する場所です。
-プロジェクトの中に置いておくと、次のキャッシュの節で扱うキャッシュの対象にできます。
-
-```yaml
-variables:
-  UV_CACHE_DIR: "$CI_PROJECT_DIR/.cache/uv"
-  UV_LINK_MODE: "copy"  
-  PRE_COMMIT_HOME: "$CI_PROJECT_DIR/.cache/pre-commit"  
-```
-
-上は[uv](../python/python-uv.md)と[pre-commit](../python/python-pre-commit.md)で管理しているプロジェクトの設定サンプルです。
 
 ## 共通設定をまとめたい（`default`）
 
 ```yaml
 default:
-  image: python:3.13
+  image: ghcr.io/astral-sh/uv:python3.14-trixie-slim
   interruptible: true
-  before_script:
-    - python -m venv venv
-    - source venv/bin/activate
-    - pip install -U pip
+  cache:
+    key:
+      files:
+        - uv.lock
+    paths:
+      - .cache/uv/  
 ```
 
 [default](https://docs.gitlab.com/ci/yaml/#default)キーワードで、すべてのジョブに共通する設定を定義できます。
@@ -116,25 +241,29 @@ default:
 
 使えるキーは限られていて、`after_script`、`artifacts`、`before_script`、`cache`、`hooks`、`id_tokens`、`image`、`interruptible`、`retry`、`services`、`tags`、`timeout`です。
 
-上のサンプルは、Pythonを使ったプロジェクトで、僕がよく使っている設定です。
-すべてのジョブで実行する内容を[before_script](https://docs.gitlab.com/ci/yaml/#before_script)に書いています。
-
-:::{note}
+```yaml
+default:
+  image: python:3.14
+  interruptible: true
+  before_script:
+    - python -m venv venv
+    - source venv/bin/activate
+    - pip install -U pip
+```
 
 パイプラインでPythonを使う場合は、まず仮想環境を作成することが推奨されています。
-そのまま`pip`を使うと以下の警告が出力されます。
+そのまま`pip`を使うと、以下のように`root`ユーザーで実行している警告が表示されます。
+上のサンプルのように`before_script`で仮想環境を作成して、依存関係をインストールするのが一般的です。
 
 ```console
 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager.
 It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
 ```
 
-:::
-
 :::{note}
 
 `before_script`や`image`、`cache`などを、トップレベル（`default`の外）に書くことは非推奨です。
-`default`の中に書くか、ジョブの中に書いてください。
+`default`の中に書くか、ジョブの中に書くようにしてください。
 
 :::
 
@@ -142,20 +271,23 @@ It is recommended to use a virtual environment instead: https://pip.pypa.io/warn
 
 ```yaml
 default:
-    image: python:3.13
+  image: ghcr.io/astral-sh/uv:python3.14-trixie-slim
 ```
 
 `image`キーワードで、ジョブを実行するDockerイメージを指定できます。
 `default`で、すべてのジョブに共通するイメージを設定できます。
-また、ジョブごとに個別のイメージを設定できます。
-
-```yaml
-default:
-  image: ghcr.io/astral-sh/uv:python3.14-trixie-slim
-```
 
 `uv`が同梱された公式イメージ（by Astral）もあります。
 初期設定（`before_script`）が不要なので、`uv`を使うプロジェクトでは、こちらのイメージを使うと便利です。
+
+
+```yaml
+test-python313:
+  stage: test  
+  image: python:3.13
+```
+
+また、ジョブごとに個別のイメージを設定できます。
 
 ## キャッシュを設定したい（`cache`）
 
