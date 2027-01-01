@@ -49,10 +49,11 @@ GitLab CIの設定は、`.gitlab-ci.yml`というファイルに書きます。
 詳しい書き方は、公式ドキュメントの[CI/CD YAML構文リファレンス](https://docs.gitlab.com/ci/yaml/)を参照してください。
 日本語の版もありますが、英語版が正式な内容です（[日本語版](https://docs.gitlab.com/ja-jp/ci/yaml/)）。
 
-## ステージを分けたい（`stages`）
+## 実行順序を設定したい（`stages` / `stage`）
 
 ```yaml
 stages:
+  - build
   - test
   - deploy
 
@@ -60,11 +61,13 @@ test:
   stage: test
 ```
 
-`stages`で、パイプラインの実行順を決めます。
-上のサンプルでは、`test`ステージが終わってから`deploy`ステージが動きます。
-各ジョブは`stage`で、どのステージに属するかを指定します。
-`stages`を書かないと、既定で`.pre`、`build`、`test`、`deploy`、`.post`の順になります。
-`stage`を書かないジョブは、`test`ステージに入ります。
+`stages`で、パイプラインの実行順を指定できます。
+デフォルトは`.pre` → `build` → `test` → `deploy` → `.post`の順に処理されます。
+`.pre`と`.post`は特別なステージなので、ユーザーは直接使わなくてOKです。
+`stage`で、ジョブがどのステージに属するかを指定します。
+`stage`がないジョブは`test`ステージに入ります。
+
+`stages`は必須ではありませんが、パイプラインの構造を明示的にするために設定することをオススメします。
 
 ## 環境変数を設定したい（`variables`）
 
@@ -78,8 +81,20 @@ variables:
 パイプライン全体で定義した場合は、すべてのジョブで使われます。
 ジョブで同じ変数名を定義した場合は、ジョブの設定値が優先されます。
 
+環境変数の名前は使用するツールの仕様に合わせてください。
+`CI_PROJECT_DIR`はジョブを実行する作業ディレクトリのパスです。
+
 `PIP_CACHE_DIR`は、pipがダウンロードしたパッケージを保存する場所です。
 プロジェクトの中に置いておくと、次のキャッシュの節で扱うキャッシュの対象にできます。
+
+```yaml
+variables:
+  UV_CACHE_DIR: "$CI_PROJECT_DIR/.cache/uv"
+  UV_LINK_MODE: "copy"  
+  PRE_COMMIT_HOME: "$CI_PROJECT_DIR/.cache/pre-commit"  
+```
+
+上は[uv](../python/python-uv.md)と[pre-commit](../python/python-pre-commit.md)で管理しているプロジェクトの設定サンプルです。
 
 ## 共通設定をまとめたい（`default`）
 
