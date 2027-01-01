@@ -465,29 +465,47 @@ build:
 GitLab.comの無料プランでは、プロジェクトごとに10GiBまで（リポジトリとLFSを含む）の上限があります。
 成果物はこの上限には含まれませんが、不要になった成果物は期限を決めて自動で削除することをオススメします。
 
-## GitLab Pagesに公開したい（`pages`）
+## GitLab Pagesに公開したい（`pages: true`）
 
 ```yaml
-pages:
-  stage: deploy
+build-docs:
+  stage: build
   script:
-    - make dirhtml
-    - mv _build/dirhtml/ public/
+    - uv run --frozen --no-default-groups --group docs zensical build
+    - mv site public
   artifacts:
     paths:
       - public
-    expire_in: "30 days"
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH  
+
+deploy-docs:
+  stage: deploy
+  needs:
+    - build-docs
+  # Do not let a newer pipeline cancel a deployment in progress.
+  interruptible: false
+  # Do not use the uv cache. The job only publishes the artifact.
+  cache: []
+  script:
+    - echo "Publishing public/ to GitLab Pages"
+  pages: true
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH  
 ```
 
-GitLab Pagesに公開するには、`public`ディレクトリの中身を成果物として保存します。
-上の例では、Sphinxで生成したドキュメントを`public`に移しています。
-GitLab Pagesは`public`ディレクトリの内容を公開するため、そこに置きます。
+GitLab Pagesに静的サイトを公開する設定です。
+上記のサンプルでは、サイトをビルドする`build-docs`ジョブとサイト公開する`deploy-docs`ジョブの2段階に分けています。
+`build-docs`ジョブでビルドした成果物は`artifacts`に保存されます。
+`deploy-docs`ジョブで`pages: true`を設定し、`artifacts`に保存された成果物を公開しています。
 
-ジョブ名に`pages`を使う書き方は、公式で非推奨とされています。
-新しいGitLabでは、[pages](https://docs.gitlab.com/ci/yaml/#pages)キーワードを使う書き方が現在の方法です。
-既存の設定がこの書き方なら、動作には問題ありません。
+:::{note}
+
+以前はジョブ名に`pages`を指定しましたが、現在では公式で非推奨になっています。
+
+:::
+
 
 ## 自動テストしたい（`test`）
 
