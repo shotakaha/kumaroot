@@ -347,6 +347,59 @@ build-package:
     paths:
       - dist/
     expire_in: 1 week
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/
+
+# TestPyPI: automatic on X.Y.Z tags.
+# Only after all test matrix jobs have passed.
+# Trusted publishing using OIDC
+publish-testpypi:
+  stage: deploy
+  needs:
+    - job: build-package
+      artifacts: true
+    - job: test
+      artifacts: false
+  interruptible: false
+  id_tokens:
+    TESTPYPI_ID_TOKEN:
+      aud: testpypi
+  script:
+    - ls -la dist/
+    - >-
+      uv publish --trusted-publishing always
+      --publish-url https://test.pypi.org/legacy/
+      --check-url https://test.pypi.org/simple/
+      dist/*
+  environment:
+    name: testpypi
+    url: https://test.pypi.org/project/<your-package-name>/
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\
+
+# PyPI: manual publishing after successful TestPyPI publishing
+publish-pypi:
+  stage: deploy
+  needs:
+    - job: build-package
+      artifacts: true
+    - job: publish-testpypi
+      artifacts: false
+  interruptible: false
+  id_tokens:
+    PYPI_ID_TOKEN:
+      aud: pypi
+  script:
+    - ls -la dist/
+    - uv publish --trusted-publishing always dist/*
+  environment:
+    name: pypi
+    url: https://pypi.org/project/<your-package-name>/
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\
+      when: manual
 ```
 
 ## リファレンス
