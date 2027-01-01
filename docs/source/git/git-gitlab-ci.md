@@ -203,6 +203,16 @@ default:
 
 :::
 
+## 自動キャンセルしたい（`interruptible`）
+
+```yaml
+default:
+  interruptible: true
+```
+
+`interruptible`キーワードで、同じブランチへの新しいプッシュがあったときに、古いジョブを止めるかどうかを指定できます。
+パイプラインの使用量を節約するために、共通設定で`true`にすることをオススメします。
+
 ## 実行条件を指定したい（`rules`）
 
 ```yaml
