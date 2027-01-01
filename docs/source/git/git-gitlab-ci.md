@@ -213,7 +213,26 @@ default:
 `interruptible`キーワードで、同じブランチへの新しいプッシュがあったときに、古いジョブを止めるかどうかを指定できます。
 パイプラインの使用量を節約するために、共通設定で`true`にすることをオススメします。
 
-## 実行条件を指定したい（`rules`）
+## 実行条件を設定したい（`workflow` / `rules`）
+
+```yaml
+# Avoide duplicate branch/MR pipelines.
+# Runs only on strixt X.Y.Z tags.
+workflow:
+  rules:
+    # Runs when commited to default branch
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    # Runs when a MR is created or updated
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    # Runs when a designated tag is created
+    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/  
+    # Runs when any tag is created
+    # - if: $CI_COMMIT_TAG
+```
+
+`rules`キーワードで、ジョブの実行条件を定義できます。
+`workflow.rules`に置くと、パイプライン全体の実行条件を定義できます。
+ルールは上から順番に評価され、どれにも一致しなければパイプラインは実行されません。
 
 ```yaml
 test:
@@ -223,10 +242,8 @@ test:
     - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
 ```
 
-[rules](https://docs.gitlab.com/ci/yaml/#rules)キーワードで、ジョブを実行する条件を定義できます。
-ルールは上から順に評価され、どれにも一致しなければジョブは実行されません。
-上のサンプルでは、**コミットされたブランチ名がデフォルトブランチ名と一致しない**場合にテストが走るように設定しています。
-つまり、作業ブランチにコミットしたときに、テストが走るようになっています。
+ジョブごとに`rules`の定義を変更できます。
+上のサンプルでは、コミットされたブランチ名（`CI_COMMIT_BRANCH`）がデフォルトブランチ名（`CI_DEFAULT_BRANCH`）と**一致しない**場合、つまり、作業ブランチにコミットしたときにテスト（`test`ジョブ）を実行するように設定しています。
 
 `$CI_COMMIT_BRANCH`は、ブランチのパイプラインでだけ使える変数です。
 マージリクエストのパイプラインでは空になります。
