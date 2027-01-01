@@ -111,9 +111,10 @@ default:
 ```
 
 [default](https://docs.gitlab.com/ci/yaml/#default)キーワードで、すべてのジョブに共通する設定を定義できます。
+`default`の設定は、ジョブ側の設定とマージされません。
+ジョブ側に同じキーが存在する場合、キーの内容はマージされず、ジョブ側の設定で置き換えられます。
+
 使えるキーは限られていて、`after_script`、`artifacts`、`before_script`、`cache`、`hooks`、`id_tokens`、`image`、`interruptible`、`retry`、`services`、`tags`、`timeout`です。
-`default`の設定は、ジョブの設定とマージされません。
-ジョブの中に同じキーがあれば、そのジョブではジョブ側の設定が使われます。
 
 上のサンプルは、Pythonを使ったプロジェクトで、僕がよく使っている設定です。
 すべてのジョブで実行する内容を[before_script](https://docs.gitlab.com/ci/yaml/#before_script)に書いています。
