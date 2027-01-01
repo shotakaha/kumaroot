@@ -25,7 +25,7 @@ test:
     - pip install -r requirements.txt
     - pytest
   rules:
-    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
+    - if: '$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH'
 
 pages:
   stage: deploy
@@ -37,7 +37,7 @@ pages:
       - public
     expire_in: "30 days"
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 ```
 
 このサンプルは、Pythonのプロジェクトで、テストとSphinxのドキュメント公開を行う構成です。
@@ -221,11 +221,11 @@ default:
 workflow:
   rules:
     # Runs when commited to default branch
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     # Runs when a MR is created or updated
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     # Runs when a designated tag is created
-    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/  
+    - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/'
     # Runs when any tag is created
     # - if: $CI_COMMIT_TAG
 ```
@@ -271,7 +271,7 @@ rules:
 
 ```yaml
 rules:
-  - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/  
+  - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/'
 ```
 
 `=~`演算子で、正規表現を使った条件式を定義できます。
@@ -279,7 +279,7 @@ rules:
 
 ```yaml
 rules:
-  - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/  
+  - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/'
     when: manual
 ```
 
@@ -337,7 +337,7 @@ pages:
       - public
     expire_in: "30 days"
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 ```
 
 GitLab Pagesに公開するには、`public`ディレクトリの中身を成果物として保存します。
@@ -363,9 +363,9 @@ test:
     - uv run --frozen pytest --cov
   coverage: '/TOTAL.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/'
 ```
 
 マージしたり、タグをつけたりしたときに、自動でテストを走らせる設定です。
@@ -388,9 +388,9 @@ build-package:
       - dist/
     expire_in: 1 week
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/'
 
 # TestPyPI: automatic on X.Y.Z tags.
 # Only after all test matrix jobs have passed.
@@ -417,7 +417,7 @@ publish-testpypi:
     name: testpypi
     url: https://test.pypi.org/project/<your-package-name>/
   rules:
-    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/
+    - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/'
 
 # PyPI: manual publishing after successful TestPyPI publishing
 publish-pypi:
@@ -438,7 +438,7 @@ publish-pypi:
     name: pypi
     url: https://pypi.org/project/<your-package-name>/
   rules:
-    - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/
+    - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/'
       when: manual
 ```
 
